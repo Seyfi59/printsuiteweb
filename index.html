@@ -206,6 +206,26 @@
     color: #ffffff;
   }
 </style>
+<style id="ps-gt-style">
+  .goog-te-banner-frame,
+  .goog-te-balloon-frame,
+  #goog-gt-tt,
+  .skiptranslate > iframe.goog-te-banner-frame {
+    display: none !important;
+  }
+  body {
+    top: 0 !important;
+    position: static !important;
+  }
+  #google_translate_element {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>
 </head>
 <body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
 
@@ -1611,168 +1631,99 @@ if (typeof window.showToast !== "function") {
   setTimeout(init, 300);
 })();
 </script>
-<script id="ps-i18n-clean">
+<script id="ps-gt-bridge">
 (function () {
   const STORAGE_KEY = "ps_lang";
 
-  const PAIRS = [
-    // Header & Hero
-    ["Serigrafi & HTL Otomasyonu", "Screen Printing & HTL Automation"],
-    ["Avantajlar", "Benefits"],
-    ["15 Sn GIF Akışı", "15s GIF Flow"],
-    ["İndirmeler", "Downloads"],
-    ["Kurulum Rehberi", "Setup Guide"],
-    ["İletişim", "Contact"],
-    ["Yasal", "Legal"],
-    ["20 Günlük Ücretsiz Demo", "20-Day Free Demo"],
-    ["20 Günlük Ücretsiz Demo İndir", "Download 20-Day Demo"],
-    ["15 Sn Tanıtım Akışını İzle", "Watch 15s Workflow"],
-    ["20 Günlük Ücretsiz Deneme Sürümü • Imposition & Separation Tam Açık", "20-Day Free Trial • Imposition & Separation Unlocked"],
-    ["Serigrafi ve HTL Üretiminde Kalıp Maliyetini İndirin, Hızı Katlayın.", "Cut Screen Costs and Multiply Speed in Screen Printing & HTL."],
-    [
-      "PrintSuite; toplu montaj (gang-run imposition) ve spot renk ayrımını tek masaüstü pakette birleştirir. Aynı spot renklere sahip siparişleri birleştirerek şablon/film sayısını azaltır, katman bazlı stroke/overprint kontrolü ve tek tık onay formuyla serigrafi atölyelerini fire yükünden kurtarır.",
-      "PrintSuite combines gang-run imposition and spot color separation in one desktop app. Merging jobs with matching spot colors cuts screen and film counts, while layer-level stroke/overprint checks and one-click approval sheets protect shops from waste."
-    ],
-    ["Canlı Serigrafi Kros & Spot Simülasyonu", "Live Registration & Spot Preview"],
-    ["ADHESIVE / WHITE / SPOT Birleştirme", "ADHESIVE / WHITE / SPOT Composite"],
-    ["10mm OP Kontrol Daireleri", "10mm OP Registration Circles"],
-
-    // Section & Cards
-    ["Serigrafi & HTL Odaklı Değer", "Screen Printing & HTL Value"],
-    ["Atölyenizde Doğrudan Maliyet Düşüren 6 Güç", "6 Capabilities That Cut Shop Costs Directly"],
-    ["Kalıp & Film Sayısında Azalma", "Fewer Screens & Films"],
-    ["Spot Renk Birleştirme", "Spot Color Merging"],
-    ["Katman Bazlı Stroke, Bleed & OP", "Layer-Based Stroke, Bleed & OP"],
-    ["Otomatik Müşteri Onay Formu", "Automated Approval Sheets"],
-    ["Çevrimdışı Tasarım Güvenliği", "Offline Design Security"],
-    ["Tek Kullanımlık Makine Kilidi", "Device-Bound Machine Lock"],
-    ["15 Sn Reel Oynat / Duraklat", "Play / Pause 15s Reel"],
-    ["Kurulum ve Lisans Kılavuzu", "Setup & Licensing Guide"],
-    ["20 Günlük Ücretsiz Deneme Sürümü", "20-Day Free Trial"],
-    ["Adım Adım Aktivasyon", "Step-by-Step Activation"],
-    ["Doğrudan Destek & Lisans", "Direct Support & Licensing"],
-
-    // Legal
-    ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
-    ["Lisans, Kopyalama Yasağı ve Fikrî Mülkiyet", "License, Anti-Piracy & Intellectual Property"],
-    [
-      "Uygulama Sahibi: Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran Seyfi Özyener’e aittir.",
-      "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop software, imposition and separation algorithms, user interfaces, brand identity, and technical documentation belong exclusively to Seyfi Özyener."
-    ],
-    [
-      "İzinsiz Kopyalama ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
-      "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of all or any part of the software on commercial or non-commercial platforms is strictly prohibited."
-    ],
-    [
-      "Makine Kilitli Lisans Koşulları: Her lisans anahtarı tek kullanımlıktır ve tanımlandığı REQ-XXXX-XXXX donanım kimliğine bağlı çalışır. İzinsiz kullanım veya güvenlik ihlali tespitinde lisans geçersiz sayılır ve tüm yasal haklar saklı tutulur.",
-      "Machine-Locked License Terms: Each license key is single-use and bound to its REQ-XXXX-XXXX hardware ID. Unauthorized use or security violations void the license, with all legal rights reserved."
-    ],
-    [
-      "© 2026 Seyfi Özyener — Tüm hakları saklıdır. Bu eserin her türlü yayın, çoğaltım, dijital aktarım ve ticari temsil hakkı özenle korunmaktadır.",
-      "© 2026 Seyfi Özyener — All rights reserved. Publishing, reproduction, digital distribution, and commercial representation are strictly protected."
-    ],
-
-    // Counters
-    ["Ziyaretçi (Bu Tarayıcı):", "Visitors (Browser):"],
-    ["Windows (.exe):", "Windows (.exe):"],
-    ["macOS (.zip):", "macOS (.zip):"],
-    ["Toplam İndirme:", "Total Downloads:"]
-  ];
-
-  const norm = (s) => (s || "").replace(/\s+/g, " ").trim().toLowerCase().replace(/[’']/g, "'");
-
-  const TR_TO_EN = new Map();
-  const EN_TO_TR = new Map();
-  for (const [tr, en] of PAIRS) {
-    TR_TO_EN.set(norm(tr), en);
-    EN_TO_TR.set(norm(en), tr);
-  }
-
-  function getLang() {
-    try {
-      const s = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
-      if (s === "tr" || s === "en") return s;
-    } catch (_) {}
-    return "en";
+  function setCookie(name, value) {
+    const exp = "; max-age=31536000; path=/";
+    document.cookie = name + "=" + value + exp;
+    const host = location.hostname;
+    if (host && host.includes(".")) {
+      document.cookie = name + "=" + value + "; max-age=31536000; path=/; domain=." + host;
+    }
   }
 
   function ensureSwitcher() {
-    let wrap = document.getElementById("ps-lang-switcher");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "ps-lang-switcher";
-      wrap.setAttribute("role", "group");
-      wrap.setAttribute("aria-label", "Language selector");
-      wrap.innerHTML =
+    let sw = document.getElementById("ps-lang-switcher");
+    if (!sw) {
+      sw = document.createElement("div");
+      sw.id = "ps-lang-switcher";
+      sw.setAttribute("role", "group");
+      sw.setAttribute("aria-label", "Language selector");
+      sw.innerHTML =
         '<button type="button" data-lang="en">EN</button>' +
         '<button type="button" data-lang="tr">TR</button>';
+      const header = document.querySelector("header");
+      const cta = header && header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type");
+      if (cta && cta.parentElement) cta.parentElement.insertBefore(sw, cta);
+      else if (header) header.appendChild(sw);
+      else document.body.prepend(sw);
     }
+    return sw;
+  }
 
-    const header = document.querySelector("header");
-    const cta = header && header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type");
-    if (cta && cta.parentElement && wrap.parentElement !== cta.parentElement) {
-      cta.parentElement.insertBefore(wrap, cta);
-    } else if (header && wrap.parentElement !== header) {
-      header.appendChild(wrap);
-    } else if (!wrap.parentElement) {
-      document.body.prepend(wrap);
-    }
-
-    if (!wrap.dataset.psBound) {
-      wrap.dataset.psBound = "1";
-      wrap.querySelectorAll("button[data-lang]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const l = btn.dataset.lang === "tr" ? "tr" : "en";
-          try { localStorage.setItem(STORAGE_KEY, l); } catch (_) {}
-          applyLang(l);
-        });
-      });
+  function ensureHost() {
+    if (!document.getElementById("google_translate_element")) {
+      const div = document.createElement("div");
+      div.id = "google_translate_element";
+      document.body.appendChild(div);
     }
   }
 
-  let busy = false;
-  function applyLang(lang) {
-    if (busy) return;
-    busy = true;
-    try {
-      const target = lang === "tr" ? "tr" : "en";
-      const map = target === "en" ? TR_TO_EN : EN_TO_TR;
-      document.documentElement.setAttribute("lang", target);
-      document.title = target === "tr"
-        ? "PrintSuite — Serigrafi ve HTL Otomasyonu"
-        : "PrintSuite — Screen Printing & HTL Automation";
+  function triggerGoogleTranslate(lang, attempt = 0) {
+    const target = lang === "tr" ? "tr" : "en";
+    setCookie("googtrans", "/en/" + target);
+    try { localStorage.setItem(STORAGE_KEY, target); } catch (_) {}
 
-      document.querySelectorAll("#ps-lang-switcher button[data-lang]").forEach((b) => {
-        b.setAttribute("aria-pressed", String(b.dataset.lang === target));
-      });
+    document.querySelectorAll("#ps-lang-switcher button[data-lang]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === target));
+    });
 
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) nodes.push(n);
+    const combo = document.querySelector("select.goog-te-combo");
+    if (combo) {
+      combo.value = target;
+      combo.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
+    }
 
-      for (const node of nodes) {
-        const parent = node.parentElement;
-        if (!parent || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) continue;
-        if (parent.closest("#ps-lang-switcher")) continue;
-
-        const raw = node.nodeValue || "";
-        const key = norm(raw);
-        if (map.has(key)) {
-          const lead = (raw.match(/^\s*/) || [""])[0];
-          const trail = (raw.match(/\s*$/) || [""])[0];
-          const next = lead + map.get(key) + trail;
-          if (raw !== next) node.nodeValue = next;
-        }
-      }
-    } finally {
-      busy = false;
+    if (attempt < 20) {
+      setTimeout(() => triggerGoogleTranslate(target, attempt + 1), 250);
     }
   }
+
+  window.googleTranslateElementInit = function () {
+    if (!window.google || !google.translate) return;
+    new google.translate.TranslateElement(
+      {
+        pageLanguage: "en",
+        includedLanguages: "en,tr",
+        autoDisplay: false
+      },
+      "google_translate_element"
+    );
+    const saved = (localStorage.getItem(STORAGE_KEY) || "en").toLowerCase();
+    if (saved === "tr") {
+      setTimeout(() => triggerGoogleTranslate("tr"), 300);
+    }
+  };
 
   function init() {
-    ensureSwitcher();
-    applyLang(getLang());
+    ensureHost();
+    const sw = ensureSwitcher();
+    const saved = (localStorage.getItem(STORAGE_KEY) || "en").toLowerCase();
+    sw.querySelectorAll("button[data-lang]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === saved));
+      b.addEventListener("click", () => triggerGoogleTranslate(b.dataset.lang));
+    });
+
+    if (!document.getElementById("ps-gt-script")) {
+      const s = document.createElement("script");
+      s.id = "ps-gt-script";
+      s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      s.async = true;
+      document.body.appendChild(s);
+    }
   }
 
   if (document.readyState === "loading") {
@@ -1780,11 +1731,11 @@ if (typeof window.showToast !== "function") {
   } else {
     init();
   }
-  setTimeout(init, 250);
 })();
 </script>
 </body>
 </html>
+
 
 
 
