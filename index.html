@@ -114,6 +114,14 @@
   .reveal, [data-reveal] { opacity: 1 !important; transform: none !important; }
   .hero-section, #avantajlar { min-height: auto !important; overflow-x: clip; }
 </style>
+<style id="ps-canvas-hard-lock">
+  canvas {
+    max-width: 100% !important;
+    max-height: 360px !important;
+    height: 320px !important;
+    display: block;
+  }
+</style>
 </head>
 <body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
 
@@ -950,133 +958,10 @@ if (typeof window.showToast !== "function") {
 }
 </script>
 
-<script id="ps-sim-canvas-guard">
-(function () {
-  function initSimGuard() {
-    const canvas =
-      document.getElementById("simCanvas") ||
-      document.getElementById("separationCanvas") ||
-      document.querySelector("canvas");
-    if (!canvas) return;
 
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    // Kapsayiciyi feedback loop'a girmemesi icin sabitle
-    const lockedHeight = Math.max(240, Math.min(420, Math.round(parent.clientHeight || 320)));
-    parent.style.height = lockedHeight + "px";
-    parent.style.maxHeight = lockedHeight + "px";
-    parent.style.overflow = "hidden";
-    parent.style.position = parent.style.position || "relative";
-
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.display = "block";
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = 640;
-    let height = lockedHeight;
-    let dpr = 1;
-
-    function syncSize() {
-      const rect = parent.getBoundingClientRect();
-      const nextW = Math.max(260, Math.round(rect.width || 640));
-      const nextH = Math.max(220, Math.round(rect.height || lockedHeight));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (nextW !== width || nextH !== height || nextDpr !== dpr) {
-        width = nextW;
-        height = nextH;
-        dpr = nextDpr;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-      }
-    }
-
-    syncSize();
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(syncSize);
-      ro.observe(parent);
-    }
-
-    let rafId = null;
-    function drawFrame(ts) {
-      const t = (ts || 0) * 0.001;
-      ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      ctx.fillStyle = "#060913";
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
-      ctx.lineWidth = 1;
-      const step = 28;
-      for (let x = 0; x <= width; x += step) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-      }
-      for (let y = 0; y <= height; y += step) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-      }
-
-      const shift = Math.sin(t * 1.4) * 6;
-      const layers = [
-        { color: "#38bdf8", dx: -shift, dy: 0 },
-        { color: "#f8fafc", dx: 0,      dy: shift * 0.4 },
-        { color: "#f43f5e", dx: shift,  dy: -shift * 0.3 }
-      ];
-
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const baseR = Math.max(28, Math.min(width, height) * 0.18);
-
-      layers.forEach((l, i) => {
-        ctx.save();
-        ctx.strokeStyle = l.color;
-        ctx.lineWidth = 1.8;
-        const r = baseR + i * 14;
-        ctx.beginPath();
-        ctx.arc(cx + l.dx, cy + l.dy, r, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(cx + l.dx - r - 10, cy + l.dy);
-        ctx.lineTo(cx + l.dx + r + 10, cy + l.dy);
-        ctx.moveTo(cx + l.dx, cy + l.dy - r - 10);
-        ctx.lineTo(cx + l.dx, cy + l.dy + r + 10);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      const pulse = 0.65 + 0.35 * Math.sin(t * 3);
-      [28, Math.max(28, width - 28)].forEach((mx) => {
-        ctx.strokeStyle = `rgba(52, 211, 153, ${pulse.toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(mx, cy, 10, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 11px Inter, system-ui, sans-serif";
-      ctx.fillText(`OP ALIGN: ${shift >= 0 ? "+" : ""}${shift.toFixed(1)}px`, 14, height - 12);
-      ctx.restore();
-      rafId = requestAnimationFrame(drawFrame);
-    }
-
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(drawFrame);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initSimGuard);
-  } else {
-    initSimGuard();
-  }
-})();
-</script>
 </body>
 </html>
+
 
 
 
