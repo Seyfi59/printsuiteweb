@@ -1845,8 +1845,142 @@ if (typeof window.showToast !== "function") {
   }
 })();
 </script>
+<script id="ps-i18n-js">
+(function () {
+  const STORAGE_KEY = "ps_lang";
+
+  const EXACT_PAIRS = [
+    // Hero
+    [
+      "PrintSuite; toplu montaj (gang-run imposition) ve spot renk ayrımını tek masaüstü pakette birleştirir. Aynı spot renklere sahip siparişleri birleştirerek şablon/film sayısını azaltır, katman bazlı stroke/overprint kontrolü ve tek tık onay formuyla serigrafi atölyelerini fire yükünden kurtarır.",
+      "PrintSuite combines gang-run imposition and spot color separation in one desktop app. Merging orders with matching spot colors cuts screen and film counts, while layer-level stroke/overprint checks and one-click approval sheets protect shops from waste."
+    ],
+
+    // 6 Capabilities
+    [
+      "PDF içindeki /Separation kanallarını tanır; uyumlu tonları tek plakada gruplayarak istasyon değişimlerini azaltır.",
+      "Detects /Separation channels inside PDFs and groups matching inks on one plate to reduce station changes."
+    ],
+    [
+      "ADHESIVE, ARKALIK, ADM 0,6/0,8 ve WHITE katmanlarında taşma payı ve multiply bindirme kontrolü ile kayıt kaymalarını önler.",
+      "Prevents registration drift with bleed and multiply overprint checks across ADHESIVE, BACKING, ADM 0.6/0.8, and WHITE layers."
+    ],
+    [
+      "A4 onay formu ve üretim/fire raporunu saniyeler içinde oluşturur; baskı öncesi revizyon trafiğini hızlandırır.",
+      "Generates A4 approval sheets and production/waste reports in seconds to speed up prepress sign-off."
+    ],
+    [
+      "Marka logoları ve özel HTL formları buluta yüklenmez; tüm PDF ve SVG işleme yerel makinede tamamlanır.",
+      "Brand logos and custom HTL layouts never leave your machine; all PDF and SVG processing runs locally."
+    ],
+    [
+      "Ed25519 imzalı lisans anahtarları REQ-XXXX-XXXX cihaz koduna bağlanır; izinsiz kopyalamaya karşı koruma sağlar.",
+      "Ed25519-signed license keys bind to your REQ-XXXX-XXXX hardware ID to prevent unauthorized copying."
+    ],
+
+    // Downloads
+    [
+      "macOS prepress ve grafik departmanları için aynı REQ-XXXX-XXXX lisans kilidine sahip paket.",
+      "Package for macOS prepress and design teams with the same REQ-XXXX-XXXX license lock."
+    ],
+
+    // Setup Guide
+    ["ADIM ADIM AKTİVASYON", "STEP-BY-STEP ACTIVATION"],
+    ["Downloadilen Windows kurulum dosyasını çalıştırın ve PrintSuite'i kurun.", "Run the downloaded Windows installer and set up PrintSuite."],
+    ["İlk açılışta aktivasyon ekranında oluşan REQ-XXXX-XXXX makine kodunu kopyalayın.", "Copy the REQ-XXXX-XXXX device code shown on the activation screen at first launch."],
+    ["+905418701436 veya seyfi59@gmail.com üzerinden tek kullanımlık 20 günlük DEMO veya FULL key alın.", "Request a single-use 20-day DEMO or FULL key via +905418701436 or seyfi59@gmail.com."],
+    ["Key'i yapıştırın; Imposition ve Separation modülleri cihazınıza kilitlenerek açılır.", "Paste your key to unlock the Imposition and Separation modules on your device."],
+
+    // Legal & Copyright
+    ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
+    [
+      "Uygulama Sahibi: Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran Seyfi Özyener'e aittir.",
+      "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop app, imposition and separation algorithms, UI, brand identity, and documentation belong exclusively to Seyfi Özyener."
+    ],
+    [
+      "İzinsiz Copyma ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
+      "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of any part of the software is strictly prohibited."
+    ],
+    [
+      "Makine Kilitli Lisans Koşulları: Her lisans anahtarı tek kullanımlıktır ve tanımlandığı REQ-XXXX-XXXX donanım kimliğine bağlı çalışır. İzinsiz kullanım veya güvenlik ihlali tespitinde ilgili lisans geçersiz sayılır ve yasal haklar saklı tutulur.",
+      "Machine-Locked License Terms: Each license key is single-use and bound to its REQ-XXXX-XXXX hardware ID. Unauthorized use or security violations void the license, with all legal rights reserved."
+    ],
+    [
+      "© 2026 Seyfi Özyener — Tüm hakları saklıdır. Bu eserin her türlü yayın, çoğaltım, dijital aktarım ve ticari temsil hakkı özenle korunmaktadır.",
+      "© 2026 Seyfi Özyener — All rights reserved. Publishing, reproduction, digital distribution, and commercial representation are strictly protected."
+    ]
+  ];
+
+  const TR_TO_EN = new Map(EXACT_PAIRS.map(([tr, en]) => [norm(tr), en]));
+  const EN_TO_TR = new Map(EXACT_PAIRS.map(([tr, en]) => [norm(en), tr]));
+
+  function norm(s) {
+    return (s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function getLang() {
+    try {
+      const s = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+      if (s === "tr" || s === "en") return s;
+    } catch (_) {}
+    return "en";
+  }
+
+  function translateElementText(el, lang) {
+    // Sadece dogrudan metin dugumu iceren (veya icinde sadece inline code/strong olan) bloklarda calis
+    if (el.querySelector("div, section, article, ul, ol, table, canvas, svg")) return;
+    const clean = norm(el.textContent || "");
+    if (!clean) return;
+    const map = lang === "en" ? TR_TO_EN : EN_TO_TR;
+    if (!map.has(clean)) return;
+
+    if (!el.dataset.psOrigTr && map === TR_TO_EN) el.dataset.psOrigTr = el.innerHTML;
+    if (!el.dataset.psOrigEn && map === EN_TO_TR) el.dataset.psOrigEn = el.innerHTML;
+
+    const targetHtml = map.get(clean);
+    if (el.textContent.trim() !== targetHtml) {
+      el.textContent = targetHtml;
+    }
+  }
+
+  function applyExtra(lang) {
+    const target = lang === "tr" ? "tr" : "en";
+    document.querySelectorAll("p, span, div, li, h1, h2, h3, h4").forEach((el) => {
+      if (el.closest("#ps-lang-switcher, script, style, noscript")) return;
+      translateElementText(el, target);
+    });
+  }
+
+  function hookSwitcher() {
+    const switcher = document.getElementById("ps-lang-switcher");
+    if (!switcher || switcher.dataset.psV4Hooked === "1") return;
+    switcher.dataset.psV4Hooked = "1";
+    switcher.querySelectorAll("button[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lang = btn.dataset.lang === "tr" ? "tr" : "en";
+        setTimeout(() => applyExtra(lang), 50);
+        setTimeout(() => applyExtra(lang), 250);
+      });
+    });
+  }
+
+  function init() {
+    hookSwitcher();
+    const lang = getLang();
+    applyExtra(lang);
+    [200, 600, 1400].forEach((ms) => setTimeout(() => applyExtra(getLang()), ms));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
