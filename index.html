@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="tr" class="scroll-smooth">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -160,6 +160,23 @@
     display: block;
   }
 </style>
+<meta id="ps-seo-desc" name="description" content="PrintSuite automates gang-run imposition, spot color separation, overprint stroke checks, and HTL heat transfer workflows for Windows and macOS." />
+<meta id="ps-seo-kw" name="keywords" content="screen printing imposition software, gang run imposition, spot color separation, HTL heat transfer automation, screen print registration, serigrafi montaj programı" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="PrintSuite — Screen Printing & HTL Automation" />
+<meta property="og:description" content="Cut screen and film costs with offline gang-run imposition and spot separation." />
+<meta property="og:url" content="https://seyfi59.github.io/printsuiteweb/" />
+<script id="ps-jsonld" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "PrintSuite",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Windows, macOS",
+  "url": "https://seyfi59.github.io/printsuiteweb/",
+  "description": "Desktop imposition and spot color separation automation for screen printing and HTL production."
+}
+</script>
 </head>
 <body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
 
@@ -1565,8 +1582,191 @@ if (typeof window.showToast !== "function") {
   setTimeout(init, 300);
 })();
 </script>
+<style id="ps-i18n-style">
+  #ps-lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  #ps-lang-switcher button {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  #ps-lang-switcher button[aria-pressed="true"] {
+    background: #e11d48;
+    color: #ffffff;
+  }
+</style>
+
+<script id="ps-i18n-js">
+(function () {
+  const STORAGE_KEY = "ps_lang";
+  const DICT = {
+    en: {
+      title: "PrintSuite — Screen Printing & HTL Automation",
+      nav: {
+        "Avantajlar": "Benefits",
+        "15 Sn GIF Akışı": "15s GIF Flow",
+        "İndirmeler": "Downloads",
+        "Kurulum Rehberi": "Setup Guide",
+        "İletişim": "Contact",
+        "Yasal": "Legal",
+        "20 Günlük Ücretsiz Demo": "20-Day Free Demo",
+        "20 Günlük Ücretsiz Demo İndir": "Download 20-Day Demo",
+        "15 Sn Tanıtım Akışını İzle": "Watch 15s Workflow",
+        "Canlı Serigrafi Kros & Spot Simülasyonu": "Live Registration & Spot Preview",
+        "Ziyaretçi (Bu Tarayıcı):": "Visitors (Browser):",
+        "Toplam İndirme:": "Total Downloads:"
+      },
+      phrases: [
+        [
+          /Serigrafi ve HTL Üretiminde Kalıp Maliyetini İndirin, Hızı Katlayın\.?/gi,
+          "Cut Screen Costs and Multiply Speed in Screen Printing & HTL."
+        ],
+        [
+          /PrintSuite iş akışı: 6 aşamalı serigrafi ve HTL otomasyon önizlemesi\.?/gi,
+          "PrintSuite workflow: 6-step screen printing and HTL automation preview."
+        ],
+        [
+          /15 Sn Reel Oynat \/ Duraklat/gi,
+          "Play / Pause 15s Reel"
+        ]
+      ]
+    },
+    tr: {
+      title: "PrintSuite — Serigrafi ve HTL Otomasyonu",
+      nav: {
+        "Benefits": "Avantajlar",
+        "15s GIF Flow": "15 Sn GIF Akışı",
+        "Downloads": "İndirmeler",
+        "Setup Guide": "Kurulum Rehberi",
+        "Contact": "İletişim",
+        "Legal": "Yasal",
+        "20-Day Free Demo": "20 Günlük Ücretsiz Demo",
+        "Download 20-Day Demo": "20 Günlük Ücretsiz Demo İndir",
+        "Watch 15s Workflow": "15 Sn Tanıtım Akışını İzle",
+        "Live Registration & Spot Preview": "Canlı Serigrafi Kros & Spot Simülasyonu",
+        "Visitors (Browser):": "Ziyaretçi (Bu Tarayıcı):",
+        "Total Downloads:": "Toplam İndirme:"
+      },
+      phrases: [
+        [
+          /Cut Screen Costs and Multiply Speed in Screen Printing & HTL\.?/gi,
+          "Serigrafi ve HTL Üretiminde Kalıp Maliyetini İndirin, Hızı Katlayın."
+        ],
+        [
+          /PrintSuite workflow: 6-step screen printing and HTL automation preview\.?/gi,
+          "PrintSuite iş akışı: 6 aşamalı serigrafi ve HTL otomasyon önizlemesi."
+        ],
+        [
+          /Play \/ Pause 15s Reel/gi,
+          "15 Sn Reel Oynat / Duraklat"
+        ]
+      ]
+    }
+  };
+
+  function getInitialLang() {
+    try {
+      const saved = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+      if (saved === "tr" || saved === "en") return saved;
+    } catch (_) {}
+    return "en"; // Varsayilan Ingilizce
+  }
+
+  function ensureSwitcher() {
+    if (document.getElementById("ps-lang-switcher")) return;
+    const wrap = document.createElement("div");
+    wrap.id = "ps-lang-switcher";
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "Language selector");
+    wrap.innerHTML =
+      '<button type="button" data-lang="en">EN</button>' +
+      '<button type="button" data-lang="tr">TR</button>';
+
+    const header = document.querySelector("header");
+    const cta = header && (header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type"));
+    if (cta && cta.parentElement) {
+      cta.parentElement.insertBefore(wrap, cta);
+    } else if (header) {
+      header.appendChild(wrap);
+    } else {
+      document.body.prepend(wrap);
+    }
+
+    wrap.querySelectorAll("button[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+  }
+
+  function applyLang(lang) {
+    const targetLang = lang === "tr" ? "tr" : "en";
+    const pack = DICT[targetLang];
+    document.documentElement.setAttribute("lang", targetLang);
+    document.title = pack.title;
+
+    try { localStorage.setItem(STORAGE_KEY, targetLang); } catch (_) {}
+
+    document.querySelectorAll("#ps-lang-switcher button[data-lang]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lang === targetLang));
+    });
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+
+    nodes.forEach((node) => {
+      const parent = node.parentElement;
+      if (!parent || ["SCRIPT", "STYLE"].includes(parent.tagName)) return;
+      if (parent.closest("#ps-lang-switcher")) return;
+
+      let txt = node.nodeValue || "";
+      const trimmed = txt.trim();
+      if (!trimmed) return;
+
+      if (Object.prototype.hasOwnProperty.call(pack.nav, trimmed)) {
+        node.nodeValue = txt.replace(trimmed, pack.nav[trimmed]);
+        return;
+      }
+
+      pack.phrases.forEach(([rx, rep]) => {
+        if (rx.test(txt)) {
+          txt = txt.replace(rx, rep);
+        }
+      });
+      if (txt !== node.nodeValue) node.nodeValue = txt;
+    });
+  }
+
+  function init() {
+    ensureSwitcher();
+    applyLang(getInitialLang());
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+  setTimeout(() => applyLang(getInitialLang()), 350);
+})();
+</script>
 </body>
 </html>
+
 
 
 
