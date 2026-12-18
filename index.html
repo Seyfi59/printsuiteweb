@@ -383,11 +383,11 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5 mb-8 grid gap-4 md:grid-cols-3 items-end">
         <div>
           <label for="winUrlInput" class="block text-xs font-semibold text-sky-300 mb-1.5">Windows (.exe) İndirme Linki</label>
-          <input id="winUrlInput" type="url" value="https://example.com/releases/PrintSuite-Setup-Win.exe" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+          <input id="winUrlInput" type="url" value="https://github.com/Seyfi59/printsuiteweb/releases/download/PrintSuit/PrintSuite.Setup.1.0.0.exe" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
         </div>
         <div>
           <label for="macUrlInput" class="block text-xs font-semibold text-sky-300 mb-1.5">macOS (.dmg) İndirme Linki</label>
-          <input id="macUrlInput" type="url" value="https://example.com/releases/PrintSuite-Mac.dmg" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+          <input id="macUrlInput" type="url" value="https://github.com/Seyfi59/printsuiteweb/releases/download/PrintSuit/PrintSuite-macOS-DMG.Licensed.zip" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
         </div>
         <div class="flex gap-2.5">
           <button id="applyUrlsBtn" type="button" class="flex-1 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-sky-400 transition">Linkleri Güncelle</button>
@@ -406,7 +406,7 @@
             <p class="mt-2 text-sm text-slate-300">Windows 10/11 serigrafi ve HTL iş istasyonları için çevrimdışı masaüstü kurulum paketi.</p>
           </div>
           <div class="mt-6 flex items-center gap-3">
-            <a id="winDownloadLink" href="https://example.com/releases/PrintSuite-Setup-Win.exe" target="_blank" rel="noopener noreferrer" class="cta-glow flex-1 text-center rounded-2xl bg-rose-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-rose-500 transition">
+            <a id="winDownloadLink" href="https://github.com/Seyfi59/printsuiteweb/releases/download/PrintSuit/PrintSuite.Setup.1.0.0.exe" target="_blank" rel="noopener noreferrer" class="cta-glow flex-1 text-center rounded-2xl bg-rose-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-rose-500 transition">
               Windows (.exe) İndir
             </a>
           </div>
@@ -422,7 +422,7 @@
             <p class="mt-2 text-sm text-slate-300">macOS prepress ve grafik departmanları için aynı <code class="text-sky-300">REQ-XXXX-XXXX</code> lisans kilidine sahip paket.</p>
           </div>
           <div class="mt-6 flex items-center gap-3">
-            <a id="macDownloadLink" href="https://example.com/releases/PrintSuite-Mac.dmg" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-2xl border border-sky-400/40 bg-sky-500/15 px-5 py-3.5 text-sm font-bold text-sky-200 hover:bg-sky-500/25 transition">
+            <a id="macDownloadLink" href="https://github.com/Seyfi59/printsuiteweb/releases/download/PrintSuit/PrintSuite-macOS-DMG.Licensed.zip" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-2xl border border-sky-400/40 bg-sky-500/15 px-5 py-3.5 text-sm font-bold text-sky-200 hover:bg-sky-500/25 transition">
               macOS (.dmg) İndir
             </a>
           </div>
@@ -976,8 +976,48 @@ if (typeof window.showToast !== "function") {
 </script>
 
 
+<script id="ps-release-links-sync">
+(function () {
+  const WIN_URL = "https://github.com/Seyfi59/printsuiteweb/releases/download/PrintSuit/PrintSuite.Setup.1.0.0.exe";
+  const MAC_URL = "https://github.com/Seyfi59/printsuiteweb/releases/download/PrintSuit/PrintSuite-macOS-DMG.Licensed.zip";
+
+  function applyReleaseLinks() {
+    document.querySelectorAll("a[href]").forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      const txt = (a.textContent || "").toLowerCase();
+      const id = (a.id || "").toLowerCase();
+
+      if (href.includes("example.com") || href.includes("PrintSuite-Setup-Win.exe") || id.includes("win") || txt.includes("windows")) {
+        if (href.includes("example.com") || href.endsWith(".exe") || id.includes("win")) {
+          a.setAttribute("href", WIN_URL);
+          a.setAttribute("target", "_blank");
+          a.setAttribute("rel", "noopener noreferrer");
+        }
+      }
+      if (href.includes("example.com") && (txt.includes("mac") || id.includes("mac") || href.includes("mac"))) {
+        a.setAttribute("href", MAC_URL);
+        a.setAttribute("target", "_blank");
+        a.setAttribute("rel", "noopener noreferrer");
+      }
+    });
+
+    const winEl = document.getElementById("downloadWin");
+    const macEl = document.getElementById("downloadMac");
+    if (winEl) winEl.setAttribute("href", WIN_URL);
+    if (macEl) macEl.setAttribute("href", MAC_URL);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyReleaseLinks);
+  } else {
+    applyReleaseLinks();
+  }
+  setTimeout(applyReleaseLinks, 300);
+})();
+</script>
 </body>
 </html>
+
 
 
 
