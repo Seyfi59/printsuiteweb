@@ -114,14 +114,7 @@
   .reveal, [data-reveal] { opacity: 1 !important; transform: none !important; }
   .hero-section, #avantajlar { min-height: auto !important; overflow-x: clip; }
 </style>
-<style id="ps-canvas-hard-lock">
-  canvas {
-    max-width: 100% !important;
-    max-height: 360px !important;
-    height: 320px !important;
-    display: block;
-  }
-</style>
+
 <style id="ps-section-height-guard">
   #top {
     max-height: 1050px;
@@ -137,6 +130,34 @@
     max-height: 420px;
     width: 100%;
     object-fit: contain;
+  }
+</style>
+<style id="ps-hero-visual-and-hide-editor">
+  /* Link duzenleme / admin barini ziyaretcilerden gizle */
+  #linkEditor,
+  #releaseLinkEditor,
+  .link-editor-bar,
+  [data-link-editor] {
+    display: none !important;
+  }
+
+  /* Hero simulasyon karti icin sabit, uzamayan cerceve */
+  .ps-sim-frame {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    max-height: 310px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: radial-gradient(circle at 25% 20%, rgba(56,189,248,0.14), transparent 55%),
+                radial-gradient(circle at 80% 75%, rgba(244,63,94,0.14), transparent 55%),
+                #060913;
+  }
+  .ps-sim-frame canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 310px !important;
+    display: block;
   }
 </style>
 </head>
@@ -1015,8 +1036,173 @@ if (typeof window.showToast !== "function") {
   setTimeout(applyReleaseLinks, 300);
 })();
 </script>
+<script id="ps-hero-visual-and-hide-editor-js">
+(function () {
+  // 1. Linkleri Guncelle / REQ Akisini Kopyala satirini gizle
+  function hideLinkEditor() {
+    const needles = ["linkleri güncelle", "req akışını kopyala", "windows (.exe) indirme linki"];
+    document.querySelectorAll("section, div, form").forEach((el) => {
+      if (el.tagName === "BODY" || el.tagName === "MAIN") return;
+      const text = (el.innerText || "").toLowerCase();
+      const hasInputs = el.querySelectorAll('input[type="url"], input[type="text"]').length >= 2;
+      if (hasInputs && needles.some((n) => text.includes(n))) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  // 2. Hero simulasyon kartinda guzel, sabit yukseklikli kros & HTL gang-run animasyonu
+  function mountHeroVisual() {
+    const heading = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span"))
+      .find((el) => (el.textContent || "").includes("Canlı Serigrafi Kros & Spot Simülasyonu"));
+    const card = heading ? heading.closest("div.rounded-2xl, div.rounded-xl, section, article") || heading.parentElement?.parentElement : null;
+    const canvas = (card && card.querySelector("canvas")) || document.getElementById("simCanvas") || document.querySelector("canvas");
+    if (!canvas) return;
+
+    const host = canvas.parentElement;
+    if (host) {
+      host.classList.add("ps-sim-frame");
+    }
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let w = 560;
+    let h = 310;
+    let dpr = 1;
+
+    function resize() {
+      const rect = (host || canvas).getBoundingClientRect();
+      w = Math.max(300, Math.round(rect.width || 560));
+      h = 310;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+
+    resize();
+    if (typeof ResizeObserver !== "undefined" && host) {
+      const ro = new ResizeObserver(resize);
+      ro.observe(host);
+    }
+
+    function drawCross(x, y, size, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x - size, y);
+      ctx.lineTo(x + size, y);
+      ctx.moveTo(x, y - size);
+      ctx.lineTo(x, y + size);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render(now) {
+      const t = (now || 0) * 0.001;
+      const offset = Math.sin(t * 1.35) * 4.5;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Izgara
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // HTL / Gang-run tabaka kartlari
+      const pad = 22;
+      const boxW = w - pad * 2;
+      const boxH = h - 56;
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.25)";
+      ctx.strokeRect(pad, 16, boxW, boxH);
+
+      const cols = 3;
+      const gap = 12;
+      const cellW = (boxW - gap * (cols + 1)) / cols;
+      const cellH = boxH - gap * 2;
+
+      const palettes = [
+        { name: "ADHESIVE", c: "#38bdf8" },
+        { name: "WHITE",    c: "#f8fafc" },
+        { name: "SPOT",     c: "#fb7185" }
+      ];
+
+      for (let i = 0; i < cols; i++) {
+        const x = pad + gap + i * (cellW + gap);
+        const y = 16 + gap;
+        const p = palettes[i];
+        const dx = i === 0 ? -offset : i === 2 ? offset : 0;
+        const dy = i === 1 ? Math.cos(t * 1.35) * 2.2 : 0;
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(x, y, cellW, cellH);
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + dx * 0.4, y + dy * 0.4, cellW, cellH);
+
+        // Ic grafik / rozet
+        const cx = x + cellW * 0.5 + dx;
+        const cy = y + cellH * 0.5 + dy;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.min(cellW, cellH) * 0.26, 0, Math.PI * 2);
+        ctx.fillStyle = p.c + "22";
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = p.c;
+        ctx.font = "600 10px Inter, system-ui, sans-serif";
+        ctx.fillText(p.name, x + 10, y + 18);
+      }
+
+      // Kros ve 10mm OP kontrol daireleri
+      drawCross(pad + 12, 28, 7, "#34d399");
+      drawCross(w - pad - 12, 28, 7, "#34d399");
+      drawCross(pad + 12, 16 + boxH - 12, 7, "#34d399");
+      drawCross(w - pad - 12, 16 + boxH - 12, 7, "#34d399");
+
+      // Alt durum cubugu
+      const locked = Math.abs(offset) < 1.1;
+      ctx.fillStyle = locked ? "#34d399" : "#fbbf24";
+      ctx.font = "600 11px Inter, system-ui, sans-serif";
+      ctx.fillText(
+        locked ? "REG LOCKED • 0.0mm SAPMA" : `HİZALANIYOR • ${offset >= 0 ? "+" : ""}${offset.toFixed(1)}px`,
+        pad,
+        h - 14
+      );
+
+      ctx.restore();
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  function run() {
+    hideLinkEditor();
+    mountHeroVisual();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", run);
+  } else {
+    run();
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
