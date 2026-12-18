@@ -1614,8 +1614,8 @@ if (typeof window.showToast !== "function") {
 (function () {
   const STORAGE_KEY = "ps_lang";
 
-  // Cift yonlu (EN <-> TR) eslestirme tablosu
-  const PAIRS = [
+  // Tam metin eslesmeleri (TR <-> EN)
+  const EXACT_PAIRS = [
     ["Serigrafi & HTL Otomasyonu", "Screen Printing & HTL Automation"],
     ["20 Günlük Ücretsiz Deneme Sürümü • Imposition & Separation Tam Açık", "20-Day Free Trial • Imposition & Separation Unlocked"],
     ["Serigrafi ve HTL Üretiminde Kalıp Maliyetini İndirin, Hızı Katlayın.", "Cut Screen Costs and Multiply Speed in Screen Printing & HTL."],
@@ -1650,21 +1650,30 @@ if (typeof window.showToast !== "function") {
     ["Toplam İndirme:", "Total Downloads:"]
   ];
 
-  const TR_TO_EN = new Map();
-  const EN_TO_TR = new Map();
-  PAIRS.forEach(([tr, en]) => {
-    TR_TO_EN.set(tr.trim(), en.trim());
-    EN_TO_TR.set(en.trim(), tr.trim());
-  });
+  // Span iceren baslik/cumleler icin parcali kelime eslesmeleri
+  const TOKEN_PAIRS = [
+    ["Serigrafi ve HTL Üretiminde", "In Screen Printing & HTL"],
+    ["Kalıp Maliyetini İndirin", "Cut Screen Costs"],
+    ["Hızı Katlayın", "Multiply Speed"],
+    ["Ücretsiz Deneme Sürümü", "Free Trial"],
+    ["Tam Açık", "Unlocked"],
+    ["İndir", "Download"],
+    ["Kopyala", "Copy"],
+    ["Oynat", "Play"],
+    ["Duraklat", "Pause"]
+  ];
 
-  function normalizeSpace(s) {
+  const TR_TO_EN = new Map(EXACT_PAIRS.map(([tr, en]) => [norm(tr), en]));
+  const EN_TO_TR = new Map(EXACT_PAIRS.map(([tr, en]) => [norm(en), tr]));
+
+  function norm(s) {
     return (s || "").replace(/\s+/g, " ").trim();
   }
 
-  function getInitialLang() {
+  function getLang() {
     try {
-      const saved = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
-      if (saved === "tr" || saved === "en") return saved;
+      const s = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+      if (s === "tr" || s === "en") return s;
     } catch (_) {}
     return "en";
   }
@@ -1680,7 +1689,7 @@ if (typeof window.showToast !== "function") {
       '<button type="button" data-lang="tr">TR</button>';
 
     const header = document.querySelector("header");
-    const cta = header && (header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type"));
+    const cta = header && header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type");
     if (cta && cta.parentElement) {
       cta.parentElement.insertBefore(wrap, cta);
     } else if (header) {
@@ -1690,41 +1699,40 @@ if (typeof window.showToast !== "function") {
     }
 
     wrap.querySelectorAll("button[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang, true));
     });
   }
 
-  let applying = false;
-
-  function translateString(raw, lang) {
-    const clean = normalizeSpace(raw);
-    if (!clean) return raw;
-    const map = lang === "tr" ? EN_TO_TR : TR_TO_EN;
-    if (map.has(clean)) {
-      const target = map.get(clean);
-      const leading = (raw.match(/^\s*/) || [""])[0];
-      const trailing = (raw.match(/\s*$/) || [""])[0];
-      return leading + target + trailing;
+  function translateTokens(text, lang) {
+    let out = text;
+    const pairs = lang === "en" ? TOKEN_PAIRS : TOKEN_PAIRS.map(([tr, en]) => [en, tr]);
+    for (const [src, dst] of pairs) {
+      if (out.includes(src)) out = out.split(src).join(dst);
     }
-    return raw;
+    return out;
   }
 
-  function applyLang(lang) {
-    if (applying) return;
-    applying = true;
+  let busy = false;
+
+  function applyLang(lang, userClicked) {
+    if (busy) return;
+    busy = true;
     try {
-      const targetLang = lang === "tr" ? "tr" : "en";
-      document.documentElement.setAttribute("lang", targetLang);
-      document.title = targetLang === "tr"
+      const target = lang === "tr" ? "tr" : "en";
+      document.documentElement.setAttribute("lang", target);
+      document.title = target === "tr"
         ? "PrintSuite — Serigrafi ve HTL Otomasyonu"
         : "PrintSuite — Screen Printing & HTL Automation";
 
-      try { localStorage.setItem(STORAGE_KEY, targetLang); } catch (_) {}
+      if (userClicked) {
+        try { localStorage.setItem(STORAGE_KEY, target); } catch (_) {}
+      }
 
-      document.querySelectorAll("#ps-lang-switcher button[data-lang]").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.lang === targetLang));
+      document.querySelectorAll("#ps-lang-switcher button[data-lang]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === target));
       });
 
+      const map = target === "en" ? TR_TO_EN : EN_TO_TR;
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const nodes = [];
       let n;
@@ -1735,42 +1743,41 @@ if (typeof window.showToast !== "function") {
         if (!parent || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) continue;
         if (parent.closest("#ps-lang-switcher")) continue;
 
-        const nextVal = translateString(node.nodeValue || "", targetLang);
-        if (nextVal !== node.nodeValue) {
-          node.nodeValue = nextVal;
+        const raw = node.nodeValue || "";
+        const clean = norm(raw);
+        if (!clean) continue;
+
+        let next = raw;
+        if (map.has(clean)) {
+          const lead = (raw.match(/^\s*/) || [""])[0];
+          const trail = (raw.match(/\s*$/) || [""])[0];
+          next = lead + map.get(clean) + trail;
+        } else {
+          next = translateTokens(raw, target);
         }
+
+        if (next !== raw) node.nodeValue = next;
       }
-
-      document.querySelectorAll("[placeholder],[title],[aria-label]").forEach((el) => {
-        if (el.closest("#ps-lang-switcher")) return;
-        for (const attr of ["placeholder", "title", "aria-label"]) {
-          const val = el.getAttribute(attr);
-          if (!val) continue;
-          const next = translateString(val, targetLang);
-          if (next !== val) el.setAttribute(attr, next);
-        }
-      });
     } finally {
-      applying = false;
+      busy = false;
     }
-  }
-
-  function startObserver() {
-    if (typeof MutationObserver === "undefined" || !document.body) return;
-    if (window.__psI18nObserver) return;
-    let timer = null;
-    window.__psI18nObserver = new MutationObserver(() => {
-      if (applying) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => applyLang(getInitialLang()), 120);
-    });
-    window.__psI18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
   function init() {
     ensureSwitcher();
-    applyLang(getInitialLang());
-    startObserver();
+    const lang = getLang();
+    applyLang(lang, false);
+    [150, 500, 1200].forEach((ms) => setTimeout(() => applyLang(getLang(), false), ms));
+
+    if (typeof MutationObserver !== "undefined" && document.body && !window.__psI18nObs) {
+      let t = null;
+      window.__psI18nObs = new MutationObserver(() => {
+        if (busy) return;
+        clearTimeout(t);
+        t = setTimeout(() => applyLang(getLang(), false), 100);
+      });
+      window.__psI18nObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
   }
 
   if (document.readyState === "loading") {
@@ -1782,6 +1789,7 @@ if (typeof window.showToast !== "function") {
 </script>
 </body>
 </html>
+
 
 
 
