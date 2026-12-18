@@ -107,6 +107,13 @@
       }
     }
   </style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e11d48'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23fff' font-family='Arial,sans-serif' font-size='14' font-weight='700'%3EPS%3C/text%3E%3C/svg%3E" />
+<style id="ps-layout-fix">
+  section[id], [id] { scroll-margin-top: 96px; }
+  #avantajlar, #avantajlar * { max-width: 100%; }
+  .reveal, [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .hero-section, #avantajlar { min-height: auto !important; overflow-x: clip; }
+</style>
 </head>
 <body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
 
@@ -921,5 +928,27 @@
     renderGuide('win');
     requestAnimationFrame(reelLoop);
   </script>
+<script id="ps-toast-guard">
+if (typeof window.showToast !== "function") {
+  window.showToast = function showToast(message) {
+    let el = document.getElementById("ps-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "ps-toast";
+      el.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:9999;padding:10px 14px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid rgba(148,163,184,0.35);font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.45);opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease;pointer-events:none";
+      document.body.appendChild(el);
+    }
+    el.textContent = String(message || "");
+    el.style.opacity = "1";
+    el.style.transform = "translateY(0)";
+    clearTimeout(window.__psToastTimer);
+    window.__psToastTimer = setTimeout(() => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(8px)";
+    }, 2400);
+  };
+}
+</script>
 </body>
 </html>
+
