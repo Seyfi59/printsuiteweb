@@ -1,0 +1,925 @@
+﻿<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintSuite — Serigrafi ve HTL Montaj &amp; Renk Ayrımı Yazılımı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090b16;
+      --bg-card: #12162b;
+      --accent-red: #ef233c;
+      --accent-cyan: #00bbf9;
+      --accent-gold: #ffd166;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Animated grid & registration aura */
+    .mesh-bg {
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(239, 35, 60, 0.18), transparent 40%),
+        radial-gradient(circle at 82% 15%, rgba(0, 187, 249, 0.16), transparent 42%),
+        radial-gradient(circle at 55% 85%, rgba(255, 209, 102, 0.11), transparent 45%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(0.6deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 35, 60, 0.45), 0 12px 30px -10px rgba(239, 35, 60, 0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(239, 35, 60, 0), 0 18px 36px -8px rgba(0, 187, 249, 0.45); }
+    }
+
+    @keyframes sweepBeam {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(260%) skewX(-18deg); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    .cta-glow {
+      animation: pulseGlow 2.8s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-glow::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: sweepBeam 3.6s ease-in-out infinite;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Subtle glass border */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(23, 29, 58, 0.88), rgba(12, 16, 34, 0.94));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(0, 187, 249, 0.45);
+      box-shadow: 0 20px 45px -20px rgba(0, 187, 249, 0.25);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float-slow,
+      .cta-glow,
+      .cta-glow::after {
+        animation: none !important;
+      }
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
+
+  <!-- Scroll Progress Bar -->
+  <div id="scrollProgress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-rose-500 via-amber-300 to-sky-400 z-50 w-0 transition-[width] duration-75"></div>
+
+  <!-- Toast / Status Box (replaces alert) -->
+  <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-emerald-400/40 bg-slate-900/95 px-4 py-3 text-sm text-emerald-200 shadow-2xl backdrop-blur-md">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="toastText">İşlem tamamlandı.</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-600 to-sky-500 font-black text-white shadow-lg transition-transform duration-300 group-hover:scale-105">
+          PS
+        </div>
+        <div>
+          <div class="text-base font-extrabold tracking-tight text-white">PrintSuite</div>
+          <div class="text-[11px] font-medium text-sky-300/90">Serigrafi &amp; HTL Otomasyonu</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#avantajlar" class="hover:text-white transition">Avantajlar</a>
+        <a href="#videolar" class="hover:text-white transition">15 Sn GIF Akışı</a>
+        <a href="#indirmeler" class="hover:text-white transition">İndirmeler</a>
+        <a href="#kurulum" class="hover:text-white transition">Kurulum Rehberi</a>
+        <a href="#iletisim" class="hover:text-white transition">İletişim</a>
+        <a href="#yasal" class="hover:text-white transition">Yasal</a>
+      </nav>
+
+      <a href="#indirmeler" class="cta-glow rounded-xl bg-rose-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-rose-500 transition">
+        20 Günlük Ücretsiz Demo
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative overflow-hidden pt-12 pb-20 sm:pt-16 lg:pt-24">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-300/40 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
+          <span class="h-2 w-2 rounded-full bg-amber-300 animate-pulse"></span>
+          20 Günlük Ücretsiz Deneme Sürümü • Imposition &amp; Separation Tam Açık
+        </div>
+
+        <h1 class="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.08]">
+          Serigrafi ve HTL Üretiminde
+          <span class="bg-gradient-to-r from-rose-400 via-amber-200 to-sky-400 bg-clip-text text-transparent">
+            Kalıp Maliyetini İndirin,
+          </span>
+          Hızı Katlayın.
+        </h1>
+
+        <p class="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-300">
+          <strong>PrintSuite</strong>; toplu montaj (gang-run imposition) ve spot renk ayrımını tek masaüstü pakette birleştirir. Aynı spot renklere sahip siparişleri birleştirerek şablon/film sayısını azaltır, katman bazlı stroke/overprint kontrolü ve tek tık onay formuyla serigrafi atölyelerini fire yükünden kurtarır.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#indirmeler" class="cta-glow inline-flex items-center justify-center rounded-2xl bg-rose-600 px-6 py-3.5 text-sm sm:text-base font-bold text-white hover:bg-rose-500 transition">
+            20 Günlük Ücretsiz Demo İndir
+          </a>
+          <a href="#videolar" class="inline-flex items-center justify-center rounded-2xl border border-sky-400/40 bg-sky-500/10 px-6 py-3.5 text-sm sm:text-base font-semibold text-sky-200 hover:bg-sky-500/20 transition">
+            15 Sn Tanıtım Akışını İzle
+          </a>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-3 gap-3 pt-4 sm:gap-5">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black text-amber-300">20 Gün</div>
+            <div class="text-xs text-slate-300 mt-1">Tam özellikli ücretsiz DEMO</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black text-sky-300">REQ-Kilit</div>
+            <div class="text-xs text-slate-300 mt-1">Cihaza bağlı tek kullanımlık key</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-2xl sm:text-3xl font-black text-rose-400">%100 Yerel</div>
+            <div class="text-xs text-slate-300 mt-1">Bulutsuz çevrimdışı güvenlik</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Screen-Printing Canvas Visualizer -->
+      <div class="lg:col-span-5">
+        <div class="glass-card animate-float-slow rounded-3xl p-5 shadow-2xl">
+          <div class="mb-3 flex items-center justify-between text-xs text-slate-300">
+            <span class="font-semibold text-white flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              Canlı Serigrafi Kros &amp; Spot Simülasyonu
+            </span>
+            <span class="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-sky-300">OP + SEPARATION</span>
+          </div>
+          <canvas id="screenCanvas" class="w-full rounded-2xl border border-slate-700/70 bg-slate-950" style="height: 310px;"></canvas>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>• ADHESIVE / WHITE / SPOT Birleştirme</span>
+            <span>• 10mm OP Kontrol Daireleri</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Advantages Section -->
+  <section id="avantajlar" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl mb-12">
+        <div class="text-xs font-bold uppercase tracking-widest text-sky-400">Serigrafi &amp; HTL Odaklı Değer</div>
+        <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white">Atölyenizde Doğrudan Maliyet Düşüren 6 Güç</h2>
+        <p class="mt-3 text-slate-300">Her ekstra ipek kalıp, emülsiyon, pozlama ve kurulum süresi demektir. PrintSuite baskı öncesi darboğazları tek panelde çözer.</p>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="reveal glass-card rounded-2xl p-6 transition">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400 font-bold">01</div>
+          <h3 class="text-lg font-bold text-white">Kalıp &amp; Film Sayısında Azalma</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Gang-run montaj algoritması farklı siparişleri tek şablonda birleştirir; pozlanacak kalıp adedini ve kenar firesini minimize eder.</p>
+        </article>
+
+        <article class="reveal glass-card rounded-2xl p-6 transition">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300 font-bold">02</div>
+          <h3 class="text-lg font-bold text-white">Spot Renk Birleştirme</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">PDF içindeki <code class="text-amber-300">/Separation</code> kanallarını tanır; uyumlu tonları tek plakada gruplayarak istasyon değişimlerini azaltır.</p>
+        </article>
+
+        <article class="reveal glass-card rounded-2xl p-6 transition">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300 font-bold">03</div>
+          <h3 class="text-lg font-bold text-white">Katman Bazlı Stroke, Bleed &amp; OP</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">ADHESIVE, ARKALIK, ADM 0,6/0,8 ve WHITE katmanlarında taşma payı ve multiply bindirme kontrolü ile kayıt kaymalarını önler.</p>
+        </article>
+
+        <article class="reveal glass-card rounded-2xl p-6 transition">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300 font-bold">04</div>
+          <h3 class="text-lg font-bold text-white">Otomatik Müşteri Onay Formu</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">A4 onay formu ve üretim/fire raporunu saniyeler içinde oluşturur; baskı öncesi revizyon trafiğini hızlandırır.</p>
+        </article>
+
+        <article class="reveal glass-card rounded-2xl p-6 transition">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 text-purple-300 font-bold">05</div>
+          <h3 class="text-lg font-bold text-white">Çevrimdışı Tasarım Güvenliği</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Marka logoları ve özel HTL formülleri buluta yüklenmez; tüm PDF ve SVG işleme yerel makinede tamamlanır.</p>
+        </article>
+
+        <article class="reveal glass-card rounded-2xl p-6 transition">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300 font-bold">06</div>
+          <h3 class="text-lg font-bold text-white">Tek Kullanımlık Makine Kilidi</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Ed25519 imzalı lisans anahtarları <code class="text-sky-300">REQ-XXXX-XXXX</code> cihaz koduna bağlanır; izinsiz kopyalamaya karşı koruma sağlar.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15s Promo & 6 Video Clips Showcase -->
+  <section id="videolar" class="py-16 sm:py-20 bg-slate-950/50 border-y border-slate-800/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-rose-400">15 Saniyelik Tanıtım Akışı</div>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white">Uygulama Videoları &amp; İnteraktif Önizleme</h2>
+          <p class="mt-2 text-slate-300 max-w-2xl">6 kayıt klibini 15 saniyelik tempolu tanıtım kurgusunda birleştirin veya sekmeden dilediğiniz klibi seçip önizleyin.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="toggleReelBtn" type="button" class="rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-sky-400 transition">
+            15 Sn Reel Oynat / Duraklat
+          </button>
+          <span id="reelTimer" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-sm text-amber-300">00.0s / 15.0s</span>
+        </div>
+      </div>
+
+      <!-- Reel Timeline Bar -->
+      <div class="mb-8 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="reelBar" class="h-full w-0 bg-gradient-to-r from-rose-500 via-amber-300 to-sky-400 transition-[width] duration-100"></div>
+        </div>
+        <div id="chapterTabs" class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </div>
+
+      <!-- Active Clip Stage -->
+      <div class="grid gap-8 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-8 glass-card rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span id="activeClipBadge" class="rounded-md bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-300">GIF 1 • 0.0s – 2.5s</span>
+              <h3 id="activeClipTitle" class="mt-2 text-xl font-extrabold text-white">assets/gifs/open.gif — Open App</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="gifDropInput" class="cursor-pointer rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 transition">
+                MP4 / GIF Yükle &amp; GIF Yap
+              </label>
+              <input id="gifDropInput" type="file" accept="video/mp4,image/gif" multiple class="hidden" />
+              <button id="openModalBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-sky-400 transition">
+                Tam Ekran GIF
+              </button>
+            </div>
+          </div>
+
+          <div id="gifDropZone" class="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 aspect-video flex items-center justify-center">
+            <img id="activeGifImg" src="assets/gifs/open.gif" alt="PrintSuite workflow GIF preview" class="h-full w-full object-contain z-10 transition-transform duration-700" />
+            <div id="gifFallbackOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 p-4 sm:p-6 text-center z-20">
+              <div class="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 mb-2">
+                Canlı Görsel &amp; GIF Sahnesi • Kırık Görsel Koruması Aktif
+              </div>
+              <p id="fallbackDesc" class="max-w-lg text-xs sm:text-sm text-slate-200 mb-3">
+                <code class="text-amber-300">assets/gifs/open.gif</code> bulunamazsa ekran kaydı referansına dayalı canlı animasyonlu sahne otomatik devreye girer.
+              </p>
+              <canvas id="sceneCanvas" class="w-full max-w-2xl rounded-xl border border-slate-800 bg-slate-900 shadow-xl" style="height: 240px;"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3">
+            <code id="activeImgTag" class="text-xs text-sky-300 break-all">&lt;img src="assets/gifs/open.gif" alt="open.gif" /&gt;</code>
+            <button id="copyImgTagBtn" type="button" class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-amber-300 hover:bg-slate-700 transition">
+              IMG Etiketini Kopyala
+            </button>
+          </div>
+
+          <p id="activeClipSummary" class="mt-3 text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 6 Clips List -->
+        <div class="lg:col-span-4 space-y-3" id="clipCards"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Downloads Section -->
+  <section id="indirmeler" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="reveal max-w-3xl mb-10">
+        <div class="text-xs font-bold uppercase tracking-widest text-amber-300">20 Günlük Ücretsiz Deneme Sürümü</div>
+        <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white">Kurulum Dosyalarını İndirin</h2>
+        <p class="mt-2 text-slate-300">Yayın URL’lerinizi aşağıdaki alanlara yapıştırıp anında güncelleyebilir veya indirme kartlarından dağıtabilirsiniz.</p>
+      </div>
+
+      <!-- Editable Release URL Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 mb-8 grid gap-4 md:grid-cols-3 items-end">
+        <div>
+          <label for="winUrlInput" class="block text-xs font-semibold text-sky-300 mb-1.5">Windows (.exe) İndirme Linki</label>
+          <input id="winUrlInput" type="url" value="https://example.com/releases/PrintSuite-Setup-Win.exe" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="macUrlInput" class="block text-xs font-semibold text-sky-300 mb-1.5">macOS (.dmg) İndirme Linki</label>
+          <input id="macUrlInput" type="url" value="https://example.com/releases/PrintSuite-Mac.dmg" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div class="flex gap-2.5">
+          <button id="applyUrlsBtn" type="button" class="flex-1 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-sky-400 transition">Linkleri Güncelle</button>
+          <button id="copyReqBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-amber-300 hover:border-amber-300 transition">REQ Akışını Kopyala</button>
+        </div>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="reveal glass-card rounded-3xl p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="rounded-xl bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-300">WINDOWS (x64)</span>
+              <span class="text-xs text-emerald-300 font-semibold">20 Gün DEMO Dahil</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-black text-white">PrintSuite Kurulum (.exe)</h3>
+            <p class="mt-2 text-sm text-slate-300">Windows 10/11 serigrafi ve HTL iş istasyonları için çevrimdışı masaüstü kurulum paketi.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-3">
+            <a id="winDownloadLink" href="https://example.com/releases/PrintSuite-Setup-Win.exe" target="_blank" rel="noopener noreferrer" class="cta-glow flex-1 text-center rounded-2xl bg-rose-600 px-5 py-3.5 text-sm font-bold text-white hover:bg-rose-500 transition">
+              Windows (.exe) İndir
+            </a>
+          </div>
+        </div>
+
+        <div class="reveal glass-card rounded-3xl p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="rounded-xl bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-300">MACOS (Apple Silicon / Intel)</span>
+              <span class="text-xs text-emerald-300 font-semibold">20 Gün DEMO Dahil</span>
+            </div>
+            <h3 class="mt-4 text-2xl font-black text-white">PrintSuite Disk İmajı (.dmg)</h3>
+            <p class="mt-2 text-sm text-slate-300">macOS prepress ve grafik departmanları için aynı <code class="text-sky-300">REQ-XXXX-XXXX</code> lisans kilidine sahip paket.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-3">
+            <a id="macDownloadLink" href="https://example.com/releases/PrintSuite-Mac.dmg" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-2xl border border-sky-400/40 bg-sky-500/15 px-5 py-3.5 text-sm font-bold text-sky-200 hover:bg-sky-500/25 transition">
+              macOS (.dmg) İndir
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installation & Activation Guide -->
+  <section id="kurulum" class="py-16 sm:py-20 bg-slate-950/50 border-y border-slate-800/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Adım Adım Aktivasyon</div>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white">Kurulum ve Lisans Kılavuzu</h2>
+        </div>
+        <div class="inline-flex rounded-2xl border border-slate-700 bg-slate-900 p-1">
+          <button id="tabWin" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white transition">Windows (.exe)</button>
+          <button id="tabMac" type="button" class="rounded-xl px-4 py-2 text-sm font-bold text-slate-300 hover:text-white transition">macOS (.dmg)</button>
+        </div>
+      </div>
+
+      <div id="guideContent" class="grid gap-5 md:grid-cols-4"></div>
+    </div>
+  </section>
+
+  <!-- Contact & Legal -->
+  <section id="iletisim" class="py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-5 glass-card rounded-3xl p-7 space-y-5">
+        <div class="text-xs font-bold uppercase tracking-widest text-sky-400">Doğrudan Destek &amp; Lisans</div>
+        <h2 class="text-2xl font-black text-white">İletişim</h2>
+        <p class="text-sm text-slate-300">20 günlük DEMO key talebi, FULL lisans alımı veya atölye kurulum desteği için doğrudan ulaşın.</p>
+
+        <div class="space-y-3 text-sm">
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-slate-400">Telefon / WhatsApp</div>
+              <a href="tel:+905418701436" class="font-mono text-base font-bold text-white hover:text-sky-300">+905418701436</a>
+            </div>
+            <a href="https://wa.me/905418701436?text=Merhaba%20PrintSuite%2020%20g%C3%BCnl%C3%BCk%20DEMO%20key%20talep%20ediyorum." target="_blank" rel="noopener noreferrer" class="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30">
+              WhatsApp
+            </a>
+          </div>
+
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-slate-400">E-posta</div>
+              <a href="mailto:seyfi59@gmail.com" class="font-mono text-base font-bold text-white hover:text-sky-300">seyfi59@gmail.com</a>
+            </div>
+            <button id="copyEmailBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-sky-300 hover:border-sky-400">
+              Kopyala
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="yasal" class="lg:col-span-7 glass-card rounded-3xl p-7 space-y-4">
+        <div class="text-xs font-bold uppercase tracking-widest text-amber-300">Yasal Metin &amp; Telif Hakkı</div>
+        <h2 class="text-2xl font-black text-white">Lisans, Kopyalama Yasağı ve Fikrî Mülkiyet</h2>
+        <div class="space-y-3 text-sm leading-relaxed text-slate-300">
+          <p>
+            <strong class="text-white">Uygulama Sahibi:</strong> Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran <strong class="text-white">Seyfi Özyener</strong>’e aittir.
+          </p>
+          <p>
+            <strong class="text-white">İzinsiz Kopyalama ve Dağıtım Yasağı:</strong> Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.
+          </p>
+          <p>
+            <strong class="text-white">Makine Kilitli Lisans Koşulları:</strong> Her lisans anahtarı tek kullanımlıktır ve tanımlandığı <code class="text-sky-300">REQ-XXXX-XXXX</code> donanım kimliğine bağlı çalışır. İzinsiz kullanım veya güvenlik ihlali tespitinde ilgili lisans geçersiz sayılır ve yasal haklar saklı tutulur.
+          </p>
+          <p class="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100 font-medium">
+            © 2026 Seyfi Özyener — Tüm hakları saklıdır. Bu eserin her türlü yayın, çoğaltım, dijital aktarım ve ticari temsil hakkı özenle korunmaktadır.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video/GIF Modal -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
+    <div class="glass-card w-full max-w-4xl rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modalTitle" class="text-lg font-bold text-white">GIF Önizleme</h3>
+        <button id="closeModalBtn" type="button" class="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-rose-600 transition">Kapat</button>
+      </div>
+      <img id="modalGif" src="assets/gifs/open.gif" alt="PrintSuite full GIF preview" class="w-full max-h-[72vh] object-contain rounded-2xl bg-black" />
+    </div>
+  </div>
+
+  <script>
+    // 6 Attached Workflow GIFs (15s total cut)
+    const clips = [
+      { id: 1, file: 'assets/gifs/open.gif', gifName: 'open.gif', title: 'Open App', range: '0.0s – 2.5s', summary: 'Masaüstü kısayolu üzerinden çevrimdışı PrintSuite uygulamasının saniyeler içinde açılması.' },
+      { id: 2, file: 'assets/gifs/enter.gif', gifName: 'enter.gif', title: 'Enter Workflow', range: '2.5s – 5.0s', summary: 'PrintSuite açılış ekranından One-Click Batch Gen veya SEP Magic modülüne geçiş.' },
+      { id: 3, file: 'assets/gifs/load pdf.gif', gifName: 'load pdf.gif', title: 'Load PDF', range: '5.0s – 7.5s', summary: 'Çoklu PDF ve grup atamalarının sürükle-bırak / klasör seçimiyle hızlı yüklenmesi.' },
+      { id: 4, file: 'assets/gifs/input job detail.gif', gifName: 'input job detail.gif', title: 'Input Job Detail', range: '7.5s – 10.0s', summary: 'Sipariş numarası, müşteri adı ve plaka optimizasyon modunun tek ekranda girilmesi.' },
+      { id: 5, file: 'assets/gifs/change quantity re calculate.gif', gifName: 'change quantity re calculate.gif', title: 'Change Quantity & Recalculate', range: '10.0s – 12.5s', summary: 'Adet değişikliklerinde kalıp, plaka ve fire hesaplarının anında yeniden güncellenmesi.' },
+      { id: 6, file: 'assets/gifs/download pdf.gif', gifName: 'download pdf.gif', title: 'Download PDF', range: '12.5s – 15.0s', summary: 'Baskı öncesi kontrol tamamlandıktan sonra montaj PDF dosyasının hedef klasöre kaydedilmesi.' }
+    ];
+
+    let activeIdx = 0;
+    let reelPlaying = false;
+    let reelElapsed = 0;
+    let lastTick = performance.now();
+
+    const tabsWrap = document.getElementById('chapterTabs');
+    const cardsWrap = document.getElementById('clipCards');
+    const activeGifImg = document.getElementById('activeGifImg');
+    const fallbackOverlay = document.getElementById('gifFallbackOverlay');
+    const sceneCanvas = document.getElementById('sceneCanvas');
+    const sCtx = sceneCanvas.getContext('2d');
+
+    // Minimal client-side GIF89a (uncompressed/NETSCAPE2.0 loop) encoder from Canvas frames
+    function encodeGifFromFrames(frames, width, height, delayCs = 14) {
+      const bytes = [];
+      const pushStr = (s) => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+      const pushU16 = (v) => { bytes.push(v & 255, (v >> 8) & 255); };
+
+      // Header + Logical Screen Descriptor (256-color 3-3-2 RGB palette)
+      pushStr('GIF89a');
+      pushU16(width);
+      pushU16(height);
+      bytes.push(0x87, 0x00, 0x00); // Global color table, 8-bit (256 colors)
+
+      for (let i = 0; i < 256; i++) {
+        const r = Math.round(((i >> 5) & 7) * 255 / 7);
+        const g = Math.round(((i >> 2) & 7) * 255 / 7);
+        const b = Math.round((i & 3) * 255 / 3);
+        bytes.push(r, g, b);
+      }
+
+      // NETSCAPE2.0 infinite loop extension
+      bytes.push(0x21, 0xFF, 0x0B);
+      pushStr('NETSCAPE2.0');
+      bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+      const clearCode = 256;
+      const eoiCode = 257;
+
+      for (const rgba of frames) {
+        // Graphic Control Extension
+        bytes.push(0x21, 0xF9, 0x04, 0x04);
+        pushU16(delayCs);
+        bytes.push(0x00, 0x00);
+
+        // Image Descriptor
+        bytes.push(0x2C);
+        pushU16(0); pushU16(0);
+        pushU16(width); pushU16(height);
+        bytes.push(0x00);
+
+        // LZW uncompressed clear-code stream (safe & fast in browser)
+        bytes.push(0x08);
+        const pixels = new Uint8Array(width * height);
+        for (let p = 0, q = 0; p < pixels.length; p++, q += 4) {
+          const r = rgba[q] >> 5;
+          const g = rgba[q + 1] >> 5;
+          const b = rgba[q + 2] >> 6;
+          pixels[p] = (r << 5) | (g << 2) | b;
+        }
+
+        // Pack 9-bit codes with periodic clear codes
+        let bitBuf = 0, bitCnt = 0;
+        const subBlocks = [];
+        let curBlock = [];
+        const flushBlock = () => {
+          if (curBlock.length) {
+            bytes.push(curBlock.length, ...curBlock);
+            curBlock = [];
+          }
+        };
+        const emitCode = (code, size) => {
+          bitBuf |= (code << bitCnt);
+          bitCnt += size;
+          while (bitCnt >= 8) {
+            curBlock.push(bitBuf & 255);
+            bitBuf >>= 8;
+            bitCnt -= 8;
+            if (curBlock.length === 255) {
+              bytes.push(255, ...curBlock);
+              curBlock = [];
+            }
+          }
+        };
+
+        emitCode(clearCode, 9);
+        for (let i = 0; i < pixels.length; i++) {
+          emitCode(pixels[i], 9);
+          if (i > 0 && i % 4000 === 0) emitCode(clearCode, 9);
+        }
+        emitCode(eoiCode, 9);
+        if (bitCnt > 0) curBlock.push(bitBuf & 255);
+        flushBlock();
+        bytes.push(0x00);
+      }
+
+      bytes.push(0x3B);
+      return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
+    }
+
+    async function convertMp4ToGifUrl(file) {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.src = url;
+      vid.muted = true;
+      vid.playsInline = true;
+      await new Promise((resolve, reject) => {
+        vid.onloadedmetadata = resolve;
+        vid.onerror = reject;
+      });
+
+      const targetW = 320;
+      const targetH = Math.max(120, Math.round((vid.videoHeight / Math.max(1, vid.videoWidth)) * targetW));
+      const off = document.createElement('canvas');
+      off.width = targetW;
+      off.height = targetH;
+      const oCtx = off.getContext('2d');
+
+      const duration = Math.min(2.5, vid.duration || 2.5);
+      const frameCount = 8;
+      const frames = [];
+
+      for (let i = 0; i < frameCount; i++) {
+        vid.currentTime = (duration * i) / frameCount;
+        await new Promise((r) => { vid.onseeked = r; });
+        oCtx.drawImage(vid, 0, 0, targetW, targetH);
+        frames.push(oCtx.getImageData(0, 0, targetW, targetH).data);
+      }
+
+      URL.revokeObjectURL(url);
+      const gifBlob = encodeGifFromFrames(frames, targetW, targetH, 18);
+      return URL.createObjectURL(gifBlob);
+    }
+
+    function renderClipsUI() {
+      tabsWrap.innerHTML = clips.map((c, i) => `
+        <button type="button" data-idx="${i}" class="clip-select rounded-xl border px-3 py-2 text-left transition ${i === activeIdx ? 'border-rose-400 bg-rose-500/20 text-white' : 'border-slate-800 bg-slate-950/70 text-slate-300 hover:border-sky-400/50'}">
+          <div class="text-[10px] font-mono text-amber-300">${c.range}</div>
+          <div class="text-xs font-bold truncate">${c.gifName}</div>
+        </button>
+      `).join('');
+
+      cardsWrap.innerHTML = clips.map((c, i) => `
+        <button type="button" data-idx="${i}" class="clip-select w-full glass-card rounded-2xl p-3.5 text-left transition flex items-center justify-between gap-3 ${i === activeIdx ? 'ring-1 ring-rose-400' : ''}">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative h-11 w-16 rounded-lg overflow-hidden border border-slate-700 shrink-0 bg-slate-900 flex items-center justify-center">
+              <img src="${c.file}" alt="${c.gifName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="h-full w-full object-cover" />
+              <span class="hidden h-full w-full items-center justify-center text-[10px] font-mono font-bold text-amber-300 bg-slate-900">GIF ${c.id}</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono text-sky-300 truncate">${c.gifName} • ${c.range}</div>
+              <div class="text-sm font-bold text-white truncate">${c.title}</div>
+            </div>
+          </div>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 shrink-0">Seç</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.clip-select').forEach((btn) => {
+        btn.addEventListener('click', () => selectClip(Number(btn.dataset.idx)));
+      });
+    }
+
+    function selectClip(idx) {
+      activeIdx = (idx + clips.length) % clips.length;
+      const c = clips[activeIdx];
+      document.getElementById('activeClipBadge').textContent = `GIF ${c.id} • ${c.range}`;
+      document.getElementById('activeClipTitle').textContent = `${c.file} — ${c.title}`;
+      document.getElementById('activeClipSummary').textContent = c.summary;
+      document.getElementById('activeImgTag').textContent = `<img src="${c.file}" alt="${c.gifName}" />`;
+      document.getElementById('fallbackDesc').innerHTML = `<code class="text-amber-300">&lt;img src="${c.file}"&gt;</code> hazır. Yerel GIF yoksa veya MP4 bırakırsanız otomatik GIF üretilir.`;
+
+      fallbackOverlay.classList.remove('hidden');
+      activeGifImg.src = c.file;
+      renderClipsUI();
+    }
+
+    activeGifImg.addEventListener('load', () => {
+      if (activeGifImg.naturalWidth > 0) fallbackOverlay.classList.add('hidden');
+    });
+    activeGifImg.addEventListener('error', () => {
+      fallbackOverlay.classList.remove('hidden');
+    });
+
+    async function handleIncomingFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+        const matchIdx = clips.findIndex((c) => lower.includes(c.gifName.replace('.gif', '').split(' ')[0]));
+        const targetIdx = matchIdx >= 0 ? matchIdx : activeIdx;
+        if (file.type === 'image/gif' || lower.endsWith('.gif')) {
+          clips[targetIdx].file = URL.createObjectURL(file);
+          showToast(`${clips[targetIdx].gifName} slotuna yerel GIF bağlandı.`);
+        } else if (file.type.startsWith('video/') || lower.endsWith('.mp4')) {
+          showToast(`${file.name} animasyonlu GIF'e dönüştürülüyor...`);
+          try {
+            clips[targetIdx].file = await convertMp4ToGifUrl(file);
+            showToast(`${clips[targetIdx].gifName} hazır!`);
+          } catch {
+            showToast('MP4 dönüştürme başarısız oldu; doğrudan .gif dosyası seçebilirsiniz.');
+          }
+        }
+      }
+      selectClip(activeIdx);
+    }
+
+    document.getElementById('gifDropInput').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+    const gifDropZone = document.getElementById('gifDropZone');
+    gifDropZone.addEventListener('dragover', (e) => { e.preventDefault(); gifDropZone.classList.add('ring-2', 'ring-emerald-400'); });
+    gifDropZone.addEventListener('dragleave', () => gifDropZone.classList.remove('ring-2', 'ring-emerald-400'));
+    gifDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      gifDropZone.classList.remove('ring-2', 'ring-emerald-400');
+      handleIncomingFiles(e.dataTransfer.files);
+    });
+
+    document.getElementById('copyImgTagBtn').addEventListener('click', () => {
+      const c = clips[activeIdx];
+      copyText(`<img src="${c.file}" alt="${c.gifName}" />`, 'IMG etiketi kopyalandı.');
+    });
+
+    function drawScenePreview(now) {
+      const w = sceneCanvas.clientWidth || 560;
+      const h = sceneCanvas.clientHeight || 240;
+      if (sceneCanvas.width !== w || sceneCanvas.height !== h) {
+        sceneCanvas.width = w;
+        sceneCanvas.height = h;
+      }
+      const c = clips[activeIdx];
+      const t = now * 0.001;
+      const p = ((t * 0.4) % 1);
+
+      sCtx.clearRect(0, 0, w, h);
+      sCtx.fillStyle = '#0b1024';
+      sCtx.fillRect(0, 0, w, h);
+
+      // Window chrome mock matching attached screenshots
+      sCtx.fillStyle = '#1e293b';
+      sCtx.fillRect(0, 0, w, 28);
+      sCtx.fillStyle = '#ef4444'; sCtx.beginPath(); sCtx.arc(14, 14, 4, 0, Math.PI * 2); sCtx.fill();
+      sCtx.fillStyle = '#f59e0b'; sCtx.beginPath(); sCtx.arc(28, 14, 4, 0, Math.PI * 2); sCtx.fill();
+      sCtx.fillStyle = '#10b981'; sCtx.beginPath(); sCtx.arc(42, 14, 4, 0, Math.PI * 2); sCtx.fill();
+      sCtx.fillStyle = '#e2e8f0';
+      sCtx.font = '600 11px Inter, sans-serif';
+      sCtx.fillText(`PrintSuite — ${c.title} (${c.gifName})`, 60, 18);
+
+      // Step-specific animated UI reference
+      const panX = Math.sin(t * 1.4) * 8;
+      if (activeIdx === 0) {
+        // open.jpg: Desktop shortcut launch pulse
+        const scale = 1 + Math.sin(t * 3) * 0.06;
+        sCtx.save();
+        sCtx.translate(w * 0.5, h * 0.52);
+        sCtx.scale(scale, scale);
+        sCtx.fillStyle = '#1d4ed8';
+        sCtx.fillRect(-36, -36, 72, 72);
+        sCtx.strokeStyle = '#38bdf8';
+        sCtx.lineWidth = 3;
+        sCtx.strokeRect(-36, -36, 72, 72);
+        sCtx.fillStyle = '#ffffff';
+        sCtx.font = 'bold 18px Inter, sans-serif';
+        sCtx.fillText('PS', -13, 6);
+        sCtx.restore();
+      } else if (activeIdx === 1) {
+        // enter.jpg: Splash card with One-Click Batch Gen & SEP Magic
+        sCtx.fillStyle = '#f8fafc';
+        sCtx.fillRect(w * 0.25, 48, w * 0.5, h - 82);
+        sCtx.fillStyle = '#2563eb';
+        sCtx.fillRect(w * 0.32, 92, w * 0.36, 30);
+        sCtx.fillStyle = '#0f766e';
+        sCtx.fillRect(w * 0.32, 134, w * 0.36, 30);
+        sCtx.fillStyle = '#ffffff';
+        sCtx.font = 'bold 11px Inter, sans-serif';
+        sCtx.fillText('One-Click Batch Gen', w * 0.38, 111);
+        sCtx.fillText('SEP Magic', w * 0.43, 153);
+      } else {
+        // load pdf / input job detail / change quantity / download pdf layouts
+        sCtx.fillStyle = '#111827';
+        sCtx.fillRect(14, 40, w * 0.28, h - 68);
+        sCtx.fillStyle = '#f8fafc';
+        sCtx.fillRect(w * 0.31, 40, w * 0.66, h - 68);
+
+        // Live sheet imposition grid
+        const gx = w * 0.36 + panX * 0.35;
+        const gy = 62;
+        const gw = w * 0.56;
+        const gh = h - 108;
+        sCtx.strokeStyle = '#334155';
+        sCtx.strokeRect(gx, gy, gw, gh);
+        const cols = 8, rows = 5;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const activeCell = ((r * cols + col) <= Math.floor(p * cols * rows)) || activeIdx >= 3;
+            sCtx.fillStyle = activeCell ? (activeIdx === 4 ? '#1d4ed8' : '#0284c7') : '#cbd5e1';
+            sCtx.fillRect(gx + 6 + col * ((gw - 12) / cols), gy + 6 + r * ((gh - 12) / rows), (gw - 18) / cols, (gh - 18) / rows);
+          }
+        }
+        if (activeIdx === 5) {
+          // Download progress badge
+          sCtx.fillStyle = '#d97706';
+          sCtx.fillRect(24, h - 62, w * 0.24, 24);
+          sCtx.fillStyle = '#fff';
+          sCtx.font = 'bold 11px Inter, sans-serif';
+          sCtx.fillText(`PDF Ready ${Math.round(p * 100)}%`, 34, h - 46);
+        }
+      }
+
+      // Bottom progress scrubber
+      sCtx.fillStyle = '#00bbf9';
+      sCtx.fillRect(14, h - 10, (w - 28) * p, 4);
+      sCtx.fillStyle = '#cbd5e1';
+      sCtx.font = '600 11px Inter, sans-serif';
+      sCtx.fillText(`${c.range} — ${c.gifName}`, 14, h - 16);
+    }
+
+
+    function reelLoop(now) {
+      const dt = Math.min(0.25, (now - lastTick) / 1000);
+      lastTick = now;
+
+      if (reelPlaying) {
+        reelElapsed += dt;
+        if (reelElapsed >= 15) reelElapsed = 0;
+        const targetIdx = Math.min(clips.length - 1, Math.floor(reelElapsed / 2.5));
+        if (targetIdx !== activeIdx) selectClip(targetIdx);
+      }
+
+      document.getElementById('reelTimer').textContent = `${reelElapsed.toFixed(1)}s / 15.0s`;
+      document.getElementById('reelBar').style.width = `${(reelElapsed / 15) * 100}%`;
+      drawScenePreview(now);
+      requestAnimationFrame(reelLoop);
+    }
+
+    document.getElementById('toggleReelBtn').addEventListener('click', () => {
+      reelPlaying = !reelPlaying;
+      showToast(reelPlaying ? '15 sn GIF tanıtım akışı başlatıldı.' : '15 sn GIF tanıtım akışı duraklatıldı.');
+    });
+
+    // Modal controls
+    const modal = document.getElementById('videoModal');
+    const modalGif = document.getElementById('modalGif');
+    document.getElementById('openModalBtn').addEventListener('click', () => {
+      const c = clips[activeIdx];
+      document.getElementById('modalTitle').textContent = `${c.file} — ${c.title}`;
+      modalGif.src = c.file;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    // Editable download links
+    document.getElementById('applyUrlsBtn').addEventListener('click', () => {
+      const winUrl = document.getElementById('winUrlInput').value.trim();
+      const macUrl = document.getElementById('macUrlInput').value.trim();
+      if (winUrl) document.getElementById('winDownloadLink').href = winUrl;
+      if (macUrl) document.getElementById('macDownloadLink').href = macUrl;
+      showToast('Windows ve macOS indirme linkleri güncellendi.');
+    });
+
+    // Copy helpers
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    document.getElementById('copyReqBtn').addEventListener('click', () => {
+      copyText('1) Kurulumu açın -> 2) REQ-XXXX-XXXX kodunu kopyalayın -> 3) seyfi59@gmail.com veya +905418701436 üzerinden 20 Günlük DEMO / FULL key isteyin.', 'REQ aktivasyon akışı kopyalandı.');
+    });
+
+    document.getElementById('copyEmailBtn').addEventListener('click', () => {
+      copyText('seyfi59@gmail.com', 'E-posta adresi kopyalandı: seyfi59@gmail.com');
+    });
+
+    // Guide tabs (Windows / macOS)
+    const guideData = {
+      win: [
+        { step: 'Adım 1', title: 'Setup (.exe) Kurun', desc: 'İndirilen Windows kurulum dosyasını çalıştırın ve PrintSuite’i kurun.' },
+        { step: 'Adım 2', title: 'REQ Kodunu Alın', desc: 'İlk açılışta aktivasyon ekranında oluşan REQ-XXXX-XXXX makine kodunu kopyalayın.' },
+        { step: 'Adım 3', title: 'DEMO / FULL Key İsteyin', desc: '+905418701436 veya seyfi59@gmail.com üzerinden tek kullanımlık 20 günlük DEMO veya FULL key alın.' },
+        { step: 'Adım 4', title: 'Aktifleştirin', desc: 'Key’i yapıştırın; Imposition ve Separation modülleri cihazınıza kilitlenerek açılır.' }
+      ],
+      mac: [
+        { step: 'Adım 1', title: 'DMG İmajını Açın', desc: 'PrintSuite-Mac.dmg dosyasını açıp uygulamayı Applications klasörüne sürükleyin.' },
+        { step: 'Adım 2', title: 'REQ Kodunu Kopyalayın', desc: 'Uygulama açılışında görünen tekil REQ-XXXX-XXXX donanım kodunu kopyalayın.' },
+        { step: 'Adım 3', title: 'Key Talep Edin', desc: 'WhatsApp (+905418701436) veya e-posta (seyfi59@gmail.com) ile 20 günlük DEMO ya da FULL key edinin.' },
+        { step: 'Adım 4', title: 'Çalıştırmaya Başlayın', desc: 'Tek kullanımlık key’i girerek tüm serigrafi ve HTL araçlarını hemen kullanın.' }
+      ]
+    };
+
+    const guideContent = document.getElementById('guideContent');
+    const tabWin = document.getElementById('tabWin');
+    const tabMac = document.getElementById('tabMac');
+
+    function renderGuide(osKey) {
+      const items = guideData[osKey];
+      guideContent.innerHTML = items.map((item) => `
+        <div class="glass-card rounded-2xl p-5">
+          <div class="text-xs font-mono font-bold text-amber-300">${item.step}</div>
+          <h3 class="mt-2 text-lg font-bold text-white">${item.title}</h3>
+          <p class="mt-2 text-sm text-slate-300">${item.desc}</p>
+        </div>
+      `).join('');
+
+      if (osKey === 'win') {
+        tabWin.className = 'rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white transition';
+        tabMac.className = 'rounded-xl px-4 py-2 text-sm font-bold text-slate-300 hover:text-white transition';
+      } else {
+        tabMac.className = 'rounded-xl bg-sky-500 px-4 py-2 text-sm font-bold text-slate-950 transition';
+        tabWin.className = 'rounded-xl px-4 py-2 text-sm font-bold text-slate-300 hover:text-white transition';
+      }
+    }
+
+    tabWin.addEventListener('click', () => renderGuide('win'));
+    tabMac.addEventListener('click', () => renderGuide('mac'));
+
+    // Initialize
+    renderClipsUI();
+    selectClip(0);
+    renderGuide('win');
+    requestAnimationFrame(reelLoop);
+  </script>
+</body>
+</html>
