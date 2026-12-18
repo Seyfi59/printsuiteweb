@@ -1083,8 +1083,278 @@ if (typeof window.showToast !== "function") {
   setTimeout(restoreDownloadsAndKeepBar, 250);
 })();
 </script>
+<style id="ps-3d-screenprint-and-auto-gif">
+  /* IMG Etiketini Kopyala satirini gizle */
+  .ps-hide-img-copy {
+    display: none !important;
+  }
+
+  /* 3D Serigrafi gorunumu icin sabit cerceve (uzama yapmaz) */
+  .ps-3d-screen-host {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    min-height: 310px;
+    max-height: 310px;
+    overflow: hidden;
+    border-radius: 14px;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.18), transparent 48%),
+      radial-gradient(circle at 82% 78%, rgba(244, 63, 94, 0.16), transparent 52%),
+      #060913;
+  }
+  .ps-3d-screen-host canvas {
+    width: 100% !important;
+    height: 310px !important;
+    max-height: 310px !important;
+    display: block;
+  }
+</style>
+
+<script id="ps-3d-screenprint-and-auto-gif-js">
+(function () {
+  const GIF_LIST = [
+    "assets/gifs/open.gif",
+    "assets/gifs/enter.gif",
+    "assets/gifs/load pdf.gif",
+    "assets/gifs/input job detail.gif",
+    "assets/gifs/change quantity re calculate.gif",
+    "assets/gifs/download pdf.gif"
+  ];
+
+  // 1. "<img src=...> + IMG Etiketini Kopyala" satirini gizle
+  function hideImgCopyBar() {
+    document.querySelectorAll("div, p, section").forEach((el) => {
+      if (el === document.body || el === document.documentElement) return;
+      const text = (el.innerText || "").toLowerCase();
+      if (
+        text.includes("img etiketini kopyala") &&
+        text.includes("<img") &&
+        el.offsetHeight < 180
+      ) {
+        el.classList.add("ps-hide-img-copy");
+      }
+    });
+  }
+
+  // 2. GIF galerisini / onizlemesini otomatik dongude oynat
+  function startGifAutoCycle() {
+    const gifImgs = Array.from(document.querySelectorAll("img")).filter((img) => {
+      const src = decodeURIComponent(img.getAttribute("src") || "").toLowerCase();
+      return src.includes("assets/gifs/") || img.id === "modalGif" || img.dataset.gifSlot === "1";
+    });
+
+    const buttons = Array.from(document.querySelectorAll("button, [role='button']")).filter((btn) => {
+      const t = (btn.textContent || "").toLowerCase();
+      return GIF_LIST.some((g) => t.includes(g.replace("assets/gifs/", "").replace(".gif", "").split(" ")[0]));
+    });
+
+    let idx = 0;
+    function stepGif() {
+      const nextSrc = GIF_LIST[idx % GIF_LIST.length];
+      const encoded = "assets/gifs/" + encodeURIComponent(nextSrc.replace("assets/gifs/", ""));
+
+      // Ana/aktif GIF img varsa guncelle (kucuk kart ikonlarini bozmadan)
+      const mainImg =
+        document.getElementById("activeGif") ||
+        document.getElementById("gifPreview") ||
+        gifImgs.find((i) => i.getBoundingClientRect().width > 260);
+
+      if (mainImg && mainImg.getAttribute("src") !== encoded) {
+        mainImg.setAttribute("src", encoded);
+      }
+
+      if (buttons.length >= GIF_LIST.length) {
+        const targetBtn = buttons[idx % buttons.length];
+        if (targetBtn && !targetBtn.dataset.psManualLock) {
+          targetBtn.dispatchEvent(new Event("click", { bubbles: true }));
+        }
+      }
+      idx++;
+    }
+
+    // Sayfa etkilesiminde otomatik donguyu durdurma, sadece kullanici bir sekmeye tiklarsa 12 sn beklet
+    let pauseUntil = 0;
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const t = (b.textContent || "").toLowerCase();
+      if (GIF_LIST.some((g) => t.includes(g.replace("assets/gifs/", "").slice(0, 6)))) {
+        pauseUntil = Date.now() + 12000;
+      }
+    });
+
+    setInterval(() => {
+      if (Date.now() < pauseUntil) return;
+      stepGif();
+    }, 3200);
+  }
+
+  // 3. Animasyon yerine 3D Serigrafi (Kalip + Mesh + Rakle + Katman) gorseli
+  function mount3DScreenPrint() {
+    const heading = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span"))
+      .find((el) => (el.textContent || "").includes("Canlı Serigrafi Kros & Spot Simülasyonu"));
+    const card = heading
+      ? heading.closest("div.rounded-2xl, div.rounded-xl, section, article") || heading.parentElement?.parentElement
+      : null;
+
+    const canvas =
+      (card && card.querySelector("canvas")) ||
+      document.getElementById("simCanvas") ||
+      document.querySelector("canvas");
+    if (!canvas) return;
+
+    const host = canvas.parentElement;
+    if (!host) return;
+    host.classList.add("ps-3d-screen-host");
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const fixedW = Math.max(320, Math.round(host.clientWidth || 560));
+    const fixedH = 310;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(fixedW * dpr);
+    canvas.height = Math.round(fixedH * dpr);
+
+    function projectIso(x, y, z, cx, cy) {
+      const cos = 0.866;
+      const sin = 0.5;
+      return {
+        px: cx + (x - y) * cos,
+        py: cy + (x + y) * sin * 0.58 - z
+      };
+    }
+
+    function drawFrame(now) {
+      const t = (now || 0) * 0.001;
+      const sway = Math.sin(t * 0.9) * 5;
+      const squeegeePos = (Math.sin(t * 1.15) * 0.5 + 0.5); // 0..1
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, fixedW, fixedH);
+
+      const cx = fixedW * 0.5;
+      const cy = 128;
+
+      // Alt tabaka (Kumas / HTL zemin)
+      const basePts = [
+        projectIso(-125, -80, -34, cx, cy),
+        projectIso(125, -80, -34, cx, cy),
+        projectIso(125, 80, -34, cx, cy),
+        projectIso(-125, 80, -34, cx, cy)
+      ];
+      ctx.beginPath();
+      basePts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Spot / White / Adhesive 3D katmanlari
+      const layers = [
+        { z: -14, color: "rgba(56, 189, 248, 0.28)", stroke: "#38bdf8", label: "ADHESIVE" },
+        { z: 6,   color: "rgba(248, 250, 252, 0.22)", stroke: "#f8fafc", label: "WHITE" },
+        { z: 26,  color: "rgba(244, 63, 94, 0.24)",  stroke: "#fb7185", label: "SPOT" }
+      ];
+
+      layers.forEach((layer, idx) => {
+        const shiftX = (idx - 1) * sway * 0.7;
+        const pts = [
+          projectIso(-105 + shiftX, -62, layer.z, cx, cy),
+          projectIso(105 + shiftX, -62, layer.z, cx, cy),
+          projectIso(105 + shiftX, 62, layer.z, cx, cy),
+          projectIso(-105 + shiftX, 62, layer.z, cx, cy)
+        ];
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+        ctx.closePath();
+        ctx.fillStyle = layer.color;
+        ctx.fill();
+        ctx.strokeStyle = layer.stroke;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Kros halkasi
+        const center = projectIso(shiftX, 0, layer.z, cx, cy);
+        ctx.beginPath();
+        ctx.arc(center.px, center.py, 22 - idx * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = layer.stroke;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      });
+
+      // 3D Serigrafi Kalip Cercevesi + Mesh cizgileri
+      const frameZ = 54;
+      const fPts = [
+        projectIso(-132, -86, frameZ, cx, cy),
+        projectIso(132, -86, frameZ, cx, cy),
+        projectIso(132, 86, frameZ, cx, cy),
+        projectIso(-132, 86, frameZ, cx, cy)
+      ];
+      ctx.beginPath();
+      fPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+      ctx.closePath();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Ince ipek mesh izgileri
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+      ctx.lineWidth = 0.8;
+      for (let g = -100; g <= 100; g += 25) {
+        const a = projectIso(g, -82, frameZ, cx, cy);
+        const b = projectIso(g, 82, frameZ, cx, cy);
+        ctx.beginPath(); ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py); ctx.stroke();
+      }
+
+      // Rakle (Squeegee) 3D cubugu
+      const sqX = -110 + squeegeePos * 220;
+      const s1 = projectIso(sqX, -84, frameZ + 22, cx, cy);
+      const s2 = projectIso(sqX, 84, frameZ + 22, cx, cy);
+      const s3 = projectIso(sqX, 84, frameZ + 4, cx, cy);
+      const s4 = projectIso(sqX, -84, frameZ + 4, cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(s1.px, s1.py); ctx.lineTo(s2.px, s2.py);
+      ctx.lineTo(s3.px, s3.py); ctx.lineTo(s4.px, s4.py);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(52, 211, 153, 0.72)";
+      ctx.fill();
+      ctx.strokeStyle = "#a7f3d0";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Alt durum etiketi
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11px Inter, system-ui, sans-serif";
+      ctx.fillText("3D SERİGRAFİ KALIP • MESH + RAKLE + 3 KATMAN REGİSTRASYON", 16, fixedH - 14);
+
+      ctx.restore();
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  function init() {
+    hideImgCopyBar();
+    startGifAutoCycle();
+    mount3DScreenPrint();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
