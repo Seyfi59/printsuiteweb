@@ -1661,8 +1661,8 @@ if (typeof window.showToast !== "function") {
       sw.setAttribute("role", "group");
       sw.setAttribute("aria-label", "Language selector");
       sw.innerHTML =
-        '<button type="button" data-lang="en">EN</button>' +
-        '<button type="button" data-lang="tr">TR</button>';
+        '<button type="button" data-lang="en" translate="no" class="notranslate">EN</button>' +
+        '<button type="button" data-lang="tr" translate="no" class="notranslate">TR</button>';
       const header = document.querySelector("header");
       const cta = header && header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type");
       if (cta && cta.parentElement) cta.parentElement.insertBefore(sw, cta);
@@ -1773,8 +1773,44 @@ if (typeof window.showToast !== "function") {
   }
 })();
 </script>
+<script id="ps-switcher-notranslate">
+(function () {
+  function lockButtons() {
+    const sw = document.getElementById("ps-lang-switcher");
+    if (!sw) return;
+
+    sw.setAttribute("translate", "no");
+    sw.classList.add("notranslate");
+
+    const btns = sw.querySelectorAll("button[data-lang]");
+    btns.forEach((btn) => {
+      const lang = (btn.dataset.lang || "").toLowerCase();
+      const label = lang === "tr" ? "TR" : "EN";
+      btn.setAttribute("translate", "no");
+      btn.classList.add("notranslate");
+      if (btn.textContent !== label) {
+        btn.textContent = label;
+      }
+    });
+  }
+
+  lockButtons();
+  [100, 350, 900, 2000].forEach((ms) => setTimeout(lockButtons, ms));
+
+  if (typeof MutationObserver !== "undefined" && !window.__psSwitcherLockObs) {
+    const target = document.getElementById("ps-lang-switcher") || document.body;
+    window.__psSwitcherLockObs = new MutationObserver(lockButtons);
+    window.__psSwitcherLockObs.observe(target, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
