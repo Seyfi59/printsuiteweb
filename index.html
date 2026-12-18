@@ -397,7 +397,7 @@
       <div class="reveal max-w-3xl mb-10">
         <div class="text-xs font-bold uppercase tracking-widest text-amber-300">20 Günlük Ücretsiz Deneme Sürümü</div>
         <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white">Kurulum Dosyalarını İndirin</h2>
-        <p class="mt-2 text-slate-300">Yayın URL’lerinizi aşağıdaki alanlara yapıştırıp anında güncelleyebilir veya indirme kartlarından dağıtabilirsiniz.</p>
+        
       </div>
 
       <!-- Editable Release URL Bar -->
@@ -1352,8 +1352,39 @@ if (typeof window.showToast !== "function") {
   }
 })();
 </script>
+<script id="ps-hide-release-note">
+(function () {
+  function hideReleaseNote() {
+    const needles = [
+      "yayın url’lerinizi aşağıdaki alanlara yapıştırıp",
+      "yayin url'lerinizi asagidaki alanlara yapistirip",
+      "aşağıdaki alanlara yapıştırıp anında güncelleyebilir"
+    ];
+
+    document.querySelectorAll("p, div, span, small").forEach((el) => {
+      if (el === document.body || el === document.documentElement) return;
+      const rawText = (el.textContent || "").trim().toLowerCase();
+      const normText = rawText.replace(/[’']/g, "'");
+      if (
+        normText.length < 240 &&
+        needles.some((n) => normText.includes(n.replace(/[’']/g, "'")))
+      ) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideReleaseNote);
+  } else {
+    hideReleaseNote();
+  }
+  setTimeout(hideReleaseNote, 300);
+})();
+</script>
 </body>
 </html>
+
 
 
 
