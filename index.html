@@ -208,13 +208,22 @@
 </style>
 <style id="ps-gt-style">
   .goog-te-banner-frame,
+  .goog-te-banner-frame.skiptranslate,
   .goog-te-balloon-frame,
   #goog-gt-tt,
-  .skiptranslate > iframe.goog-te-banner-frame {
+  .skiptranslate > iframe {
     display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
-  body {
+  body,
+  body.translated-ltr,
+  body.translated-rtl {
     top: 0 !important;
+    margin-top: 0 !important;
     position: static !important;
   }
   #google_translate_element {
@@ -1733,8 +1742,40 @@ if (typeof window.showToast !== "function") {
   }
 })();
 </script>
+<script id="ps-gt-banner-lock">
+(function () {
+  function lockBannerHidden() {
+    document.querySelectorAll("iframe.goog-te-banner-frame, .skiptranslate > iframe").forEach((el) => {
+      el.style.setProperty("display", "none", "important");
+      el.style.setProperty("height", "0px", "important");
+      const wrap = el.closest(".skiptranslate");
+      if (wrap && !wrap.querySelector("#ps-lang-switcher")) {
+        wrap.style.setProperty("display", "none", "important");
+        wrap.style.setProperty("height", "0px", "important");
+      }
+    });
+    if (document.body && document.body.style.top && document.body.style.top !== "0px") {
+      document.body.style.setProperty("top", "0px", "important");
+    }
+  }
+
+  lockBannerHidden();
+  [100, 350, 900, 2000].forEach((ms) => setTimeout(lockBannerHidden, ms));
+
+  if (typeof MutationObserver !== "undefined" && document.documentElement && !window.__psGtBannerObs) {
+    window.__psGtBannerObs = new MutationObserver(lockBannerHidden);
+    window.__psGtBannerObs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["style", "class"],
+      childList: true,
+      subtree: true
+    });
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
