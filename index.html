@@ -325,7 +325,7 @@
         <div>
           <div class="text-xs font-bold uppercase tracking-widest text-rose-400">15 Saniyelik Tanıtım Akışı</div>
           <h2 class="mt-2 text-3xl sm:text-4xl font-black text-white">Uygulama Videoları &amp; İnteraktif Önizleme</h2>
-          <p class="mt-2 text-slate-300 max-w-2xl">6 kayıt klibini 15 saniyelik tempolu tanıtım kurgusunda birleştirin veya sekmeden dilediğiniz klibi seçip önizleyin.</p>
+          <p class="mt-2 text-slate-300 max-w-2xl">PrintSuite iş akışı: 6 aşamalı serigrafi ve HTL otomasyon önizlemesi.</p>
         </div>
         <div class="flex items-center gap-3">
           <button id="toggleReelBtn" type="button" class="rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-sky-400 transition">
@@ -1382,8 +1382,65 @@ if (typeof window.showToast !== "function") {
   setTimeout(hideReleaseNote, 300);
 })();
 </script>
+<script id="ps-clean-app-only-copy">
+(function () {
+  const REMOVE_PHRASES = [
+    "6 kayıt klibini 15 saniyelik tempolu tanıtım kurgusunda birleştirin",
+    "sekmeden dilediğiniz klibi seçip önizleyin",
+    "kurulum sırasında",
+    "yayın url’lerinizi aşağıdaki alanlara yapıştırıp",
+    "yayin url'lerinizi asagidaki alanlara yapistirip",
+    "aşağıdaki alanlara yapıştırıp anında güncelleyebilir",
+    "img etiketini kopyala"
+  ];
+
+  const REPLACEMENTS = [
+    [
+      /6\s*kayıt\s*klibini\s*15\s*saniyelik\s*tempolu\s*tanıtım\s*kurgusunda\s*birleştirin\s*veya\s*sekmeden\s*dilediğiniz\s*klibi\s*seçip\s*önizleyin\.?/gi,
+      "PrintSuite iş akışı: 6 aşamalı serigrafi ve HTL otomasyon önizlemesi."
+    ]
+  ];
+
+  function cleanTextNodes() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+
+    nodes.forEach((node) => {
+      const parent = node.parentElement;
+      if (!parent || ["SCRIPT", "STYLE"].includes(parent.tagName)) return;
+
+      let val = node.nodeValue || "";
+      const lower = val.toLowerCase().replace(/[’']/g, "'");
+      if (!lower.trim()) return;
+
+      REPLACEMENTS.forEach(([rx, rep]) => {
+        val = val.replace(rx, rep);
+      });
+      node.nodeValue = val;
+
+      const updatedLower = (node.nodeValue || "").toLowerCase().replace(/[’']/g, "'");
+      if (REMOVE_PHRASES.some((p) => updatedLower.includes(p.replace(/[’']/g, "'")))) {
+        const box = parent.closest("p, small, span, div");
+        if (box && box !== document.body && box.children.length <= 1 && box.offsetHeight < 140) {
+          box.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanTextNodes);
+  } else {
+    cleanTextNodes();
+  }
+  setTimeout(cleanTextNodes, 300);
+})();
+</script>
 </body>
 </html>
+
 
 
 
