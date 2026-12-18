@@ -949,6 +949,112 @@ if (typeof window.showToast !== "function") {
   };
 }
 </script>
+<script id="ps-sim-canvas-guard">
+(function () {
+  function ensureSimAnimation() {
+    const canvas =
+      document.getElementById("simCanvas") ||
+      document.getElementById("separationCanvas") ||
+      document.querySelector("canvas");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    function sizeCanvas() {
+      const parent = canvas.parentElement;
+      const w = Math.max(320, Math.floor((parent && parent.clientWidth) || canvas.clientWidth || 640));
+      const h = Math.max(220, Math.floor((parent && parent.clientHeight) || canvas.clientHeight || 260));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = "100%";
+        canvas.style.height = h + "px";
+        canvas.style.display = "block";
+      }
+      return { w, h, dpr };
+    }
+
+    function drawFrame(ts) {
+      const { w, h, dpr } = sizeCanvas();
+      const t = (ts || 0) * 0.001;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Koyu zemin ve ince kros izgara
+      ctx.fillStyle = "#060913";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      const step = 28;
+      for (let x = 0; x <= w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Katman kayma simulasyonu (ADHESIVE / WHITE / SPOT)
+      const shift = Math.sin(t * 1.4) * 6;
+      const layers = [
+        { label: "ADHESIVE", color: "#38bdf8", dx: -shift, dy: 0 },
+        { label: "WHITE",    color: "#f8fafc", dx: 0,      dy: shift * 0.4 },
+        { label: "SPOT",     color: "#f43f5e", dx: shift,  dy: -shift * 0.3 }
+      ];
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      layers.forEach((l, i) => {
+        ctx.save();
+        ctx.strokeStyle = l.color;
+        ctx.lineWidth = 1.8;
+        const r = 44 + i * 16;
+        ctx.beginPath();
+        ctx.arc(cx + l.dx, cy + l.dy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Kros arti isaretleri
+        ctx.beginPath();
+        ctx.moveTo(cx + l.dx - r - 12, cy + l.dy);
+        ctx.lineTo(cx + l.dx + r + 12, cy + l.dy);
+        ctx.moveTo(cx + l.dx, cy + l.dy - r - 12);
+        ctx.lineTo(cx + l.dx, cy + l.dy + r + 12);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 10mm OP kontrol daireleri (sol/sag)
+      const pulse = 0.65 + 0.35 * Math.sin(t * 3);
+      [34, w - 34].forEach((mx) => {
+        ctx.strokeStyle = `rgba(52, 211, 153, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(mx, h * 0.5, 11, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11px Inter, system-ui, sans-serif";
+      ctx.fillText(`OP ALIGN: ${shift >= 0 ? "+" : ""}${shift.toFixed(1)}px`, 14, h - 14);
+      ctx.restore();
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureSimAnimation);
+  } else {
+    ensureSimAnimation();
+  }
+})();
+</script>
 </body>
 </html>
+
+
 
