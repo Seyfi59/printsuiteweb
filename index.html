@@ -122,6 +122,23 @@
     display: block;
   }
 </style>
+<style id="ps-section-height-guard">
+  #top {
+    max-height: 1050px;
+    overflow: hidden;
+  }
+  #videolar .max-w-7xl {
+    max-height: 1180px;
+    overflow: hidden;
+  }
+  #videolar img,
+  #videolar video,
+  #videolar canvas {
+    max-height: 420px;
+    width: 100%;
+    object-fit: contain;
+  }
+</style>
 </head>
 <body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
 
@@ -961,6 +978,7 @@ if (typeof window.showToast !== "function") {
 
 </body>
 </html>
+
 
 
 
