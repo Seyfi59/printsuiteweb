@@ -177,6 +177,35 @@
   "description": "Desktop imposition and spot color separation automation for screen printing and HTL production."
 }
 </script>
+<style id="ps-i18n-style">
+  #ps-lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    margin-right: 10px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  #ps-lang-switcher button {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  #ps-lang-switcher button[aria-pressed="true"] {
+    background: #e11d48;
+    color: #ffffff;
+  }
+</style>
 </head>
 <body class="mesh-bg min-h-screen antialiased selection:bg-rose-500/30 selection:text-white">
 
@@ -1582,40 +1611,48 @@ if (typeof window.showToast !== "function") {
   setTimeout(init, 300);
 })();
 </script>
-<style id="ps-i18n-style">
-  #ps-lang-switcher {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    margin-right: 8px;
-    vertical-align: middle;
-  }
-  #ps-lang-switcher button {
-    border: 0;
-    background: transparent;
-    color: #cbd5e1;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 4px 9px;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  #ps-lang-switcher button[aria-pressed="true"] {
-    background: #e11d48;
-    color: #ffffff;
-  }
-</style>
-
 <script id="ps-i18n-clean">
 (function () {
   const STORAGE_KEY = "ps_lang";
 
-  // Tam eslesmeler (TR <-> EN). Kismi/kelime ici replace YOK.
   const PAIRS = [
+    // Header & Hero
+    ["Serigrafi & HTL Otomasyonu", "Screen Printing & HTL Automation"],
+    ["Avantajlar", "Benefits"],
+    ["15 Sn GIF Akışı", "15s GIF Flow"],
+    ["İndirmeler", "Downloads"],
+    ["Kurulum Rehberi", "Setup Guide"],
+    ["İletişim", "Contact"],
+    ["Yasal", "Legal"],
+    ["20 Günlük Ücretsiz Demo", "20-Day Free Demo"],
+    ["20 Günlük Ücretsiz Demo İndir", "Download 20-Day Demo"],
+    ["15 Sn Tanıtım Akışını İzle", "Watch 15s Workflow"],
+    ["20 Günlük Ücretsiz Deneme Sürümü • Imposition & Separation Tam Açık", "20-Day Free Trial • Imposition & Separation Unlocked"],
+    ["Serigrafi ve HTL Üretiminde Kalıp Maliyetini İndirin, Hızı Katlayın.", "Cut Screen Costs and Multiply Speed in Screen Printing & HTL."],
+    [
+      "PrintSuite; toplu montaj (gang-run imposition) ve spot renk ayrımını tek masaüstü pakette birleştirir. Aynı spot renklere sahip siparişleri birleştirerek şablon/film sayısını azaltır, katman bazlı stroke/overprint kontrolü ve tek tık onay formuyla serigrafi atölyelerini fire yükünden kurtarır.",
+      "PrintSuite combines gang-run imposition and spot color separation in one desktop app. Merging jobs with matching spot colors cuts screen and film counts, while layer-level stroke/overprint checks and one-click approval sheets protect shops from waste."
+    ],
+    ["Canlı Serigrafi Kros & Spot Simülasyonu", "Live Registration & Spot Preview"],
+    ["ADHESIVE / WHITE / SPOT Birleştirme", "ADHESIVE / WHITE / SPOT Composite"],
+    ["10mm OP Kontrol Daireleri", "10mm OP Registration Circles"],
+
+    // Section & Cards
+    ["Serigrafi & HTL Odaklı Değer", "Screen Printing & HTL Value"],
+    ["Atölyenizde Doğrudan Maliyet Düşüren 6 Güç", "6 Capabilities That Cut Shop Costs Directly"],
+    ["Kalıp & Film Sayısında Azalma", "Fewer Screens & Films"],
+    ["Spot Renk Birleştirme", "Spot Color Merging"],
+    ["Katman Bazlı Stroke, Bleed & OP", "Layer-Based Stroke, Bleed & OP"],
+    ["Otomatik Müşteri Onay Formu", "Automated Approval Sheets"],
+    ["Çevrimdışı Tasarım Güvenliği", "Offline Design Security"],
+    ["Tek Kullanımlık Makine Kilidi", "Device-Bound Machine Lock"],
+    ["15 Sn Reel Oynat / Duraklat", "Play / Pause 15s Reel"],
+    ["Kurulum ve Lisans Kılavuzu", "Setup & Licensing Guide"],
+    ["20 Günlük Ücretsiz Deneme Sürümü", "20-Day Free Trial"],
+    ["Adım Adım Aktivasyon", "Step-by-Step Activation"],
+    ["Doğrudan Destek & Lisans", "Direct Support & Licensing"],
+
+    // Legal
     ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
     ["Lisans, Kopyalama Yasağı ve Fikrî Mülkiyet", "License, Anti-Piracy & Intellectual Property"],
     [
@@ -1633,7 +1670,13 @@ if (typeof window.showToast !== "function") {
     [
       "© 2026 Seyfi Özyener — Tüm hakları saklıdır. Bu eserin her türlü yayın, çoğaltım, dijital aktarım ve ticari temsil hakkı özenle korunmaktadır.",
       "© 2026 Seyfi Özyener — All rights reserved. Publishing, reproduction, digital distribution, and commercial representation are strictly protected."
-    ]
+    ],
+
+    // Counters
+    ["Ziyaretçi (Bu Tarayıcı):", "Visitors (Browser):"],
+    ["Windows (.exe):", "Windows (.exe):"],
+    ["macOS (.zip):", "macOS (.zip):"],
+    ["Toplam İndirme:", "Total Downloads:"]
   ];
 
   const norm = (s) => (s || "").replace(/\s+/g, " ").trim().toLowerCase().replace(/[’']/g, "'");
@@ -1653,6 +1696,40 @@ if (typeof window.showToast !== "function") {
     return "en";
   }
 
+  function ensureSwitcher() {
+    let wrap = document.getElementById("ps-lang-switcher");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "ps-lang-switcher";
+      wrap.setAttribute("role", "group");
+      wrap.setAttribute("aria-label", "Language selector");
+      wrap.innerHTML =
+        '<button type="button" data-lang="en">EN</button>' +
+        '<button type="button" data-lang="tr">TR</button>';
+    }
+
+    const header = document.querySelector("header");
+    const cta = header && header.querySelector("a.bg-rose-600, button.bg-rose-600, a:last-of-type, button:last-of-type");
+    if (cta && cta.parentElement && wrap.parentElement !== cta.parentElement) {
+      cta.parentElement.insertBefore(wrap, cta);
+    } else if (header && wrap.parentElement !== header) {
+      header.appendChild(wrap);
+    } else if (!wrap.parentElement) {
+      document.body.prepend(wrap);
+    }
+
+    if (!wrap.dataset.psBound) {
+      wrap.dataset.psBound = "1";
+      wrap.querySelectorAll("button[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const l = btn.dataset.lang === "tr" ? "tr" : "en";
+          try { localStorage.setItem(STORAGE_KEY, l); } catch (_) {}
+          applyLang(l);
+        });
+      });
+    }
+  }
+
   let busy = false;
   function applyLang(lang) {
     if (busy) return;
@@ -1661,6 +1738,13 @@ if (typeof window.showToast !== "function") {
       const target = lang === "tr" ? "tr" : "en";
       const map = target === "en" ? TR_TO_EN : EN_TO_TR;
       document.documentElement.setAttribute("lang", target);
+      document.title = target === "tr"
+        ? "PrintSuite — Serigrafi ve HTL Otomasyonu"
+        : "PrintSuite — Screen Printing & HTL Automation";
+
+      document.querySelectorAll("#ps-lang-switcher button[data-lang]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === target));
+      });
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const nodes = [];
@@ -1675,7 +1759,9 @@ if (typeof window.showToast !== "function") {
         const raw = node.nodeValue || "";
         const key = norm(raw);
         if (map.has(key)) {
-          const next = map.get(key);
+          const lead = (raw.match(/^\s*/) || [""])[0];
+          const trail = (raw.match(/\s*$/) || [""])[0];
+          const next = lead + map.get(key) + trail;
           if (raw !== next) node.nodeValue = next;
         }
       }
@@ -1684,23 +1770,8 @@ if (typeof window.showToast !== "function") {
     }
   }
 
-  function bindSwitcher() {
-    const sw = document.getElementById("ps-lang-switcher");
-    if (!sw) return;
-    sw.querySelectorAll("button[data-lang]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const l = btn.dataset.lang === "tr" ? "tr" : "en";
-        try { localStorage.setItem(STORAGE_KEY, l); } catch (_) {}
-        sw.querySelectorAll("button[data-lang]").forEach((b) => {
-          b.setAttribute("aria-pressed", String(b.dataset.lang === l));
-        });
-        applyLang(l);
-      });
-    });
-  }
-
   function init() {
-    bindSwitcher();
+    ensureSwitcher();
     applyLang(getLang());
   }
 
@@ -1709,10 +1780,12 @@ if (typeof window.showToast !== "function") {
   } else {
     init();
   }
+  setTimeout(init, 250);
 })();
 </script>
 </body>
 </html>
+
 
 
 
