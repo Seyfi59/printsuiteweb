@@ -1699,7 +1699,7 @@ if (typeof window.showToast !== "function") {
     ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
     ["Lisans, Copyma Yasağı ve Fikrî Mülkiyet", "License, Anti-Piracy & Intellectual Property"],
     ["Uygulama Sahibi: Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran Seyfi Özyener'e aittir.", "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop app, imposition and separation algorithms, UI, brand identity, and documentation belong exclusively to Seyfi Özyener."],
-    ["İzinsiz Copyma ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.", "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of any part of the software is strictly prohibited."],
+    ["İzinsiz Kopyalama ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.", "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of any part of the software is strictly prohibited."],
     ["Makine Kilitli Lisans Koşulları: Her lisans anahtarı tek kullanımlıktır ve tanımlandığı REQ-XXXX-XXXX donanım kimliğine bağlı çalışır. İzinsiz kullanım veya güvenlik ihlali tespitinde ilgili lisans geçersiz sayılır ve yasal haklar saklı tutulur.", "Machine-Locked License Terms: Each license key is single-use and bound to its REQ-XXXX-XXXX hardware ID. Unauthorized use or security violations void the license, with all legal rights reserved."],
     ["© 2026 Seyfi Özyener — Tüm hakları saklıdır. Bu eserin her türlü yayın, çoğaltım, dijital aktarım ve ticari temsil hakkı özenle korunmaktadır.", "© 2026 Seyfi Özyener — All rights reserved. Publishing, reproduction, digital distribution, and commercial representation are strictly protected."],
 
@@ -1898,7 +1898,7 @@ if (typeof window.showToast !== "function") {
       "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop app, imposition and separation algorithms, UI, brand identity, and documentation belong exclusively to Seyfi Özyener."
     ],
     [
-      "İzinsiz Copyma ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
+      "İzinsiz Kopyalama ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
       "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of any part of the software is strictly prohibited."
     ],
     [
@@ -1978,8 +1978,111 @@ if (typeof window.showToast !== "function") {
   }
 })();
 </script>
+<script id="ps-i18n-v4">
+(function () {
+  const STORAGE_KEY = "ps_lang";
+
+  const EXTRA_PAIRS = [
+    // Kart 05
+    [
+      "Marka logoları ve özel HTL formülleri buluta yüklenmez; tüm PDF ve SVG işleme yerel makinede tamamlanır.",
+      "Brand logos and custom HTL layouts are not uploaded to the cloud; all PDF and SVG processing is completed locally."
+    ],
+    // GIF / Video aciklamasi
+    [
+      "Çoklu PDF ve grup atamalarının sürükle-bırak / klasör seçimiyle hızlı yüklenmesi.",
+      "Fast loading of multiple PDFs and group assignments via drag-and-drop or folder selection."
+    ],
+    // Downloads ust etiketi
+    ["20 GÜNLÜK ÜCRETSİZ DENEME SÜRÜMÜ", "20-DAY FREE TRIAL"],
+    // Step 1 & Step 4
+    ["Downloadilen Windows kurulum dosyasını çalıştırın ve PrintSuite'i kurun.", "Run the downloaded Windows installer and install PrintSuite."],
+    ["Key'i yapıştırın; Imposition ve Separation modülleri cihazınıza kilitlenerek açılır.", "Paste the key; the Imposition and Separation modules unlock bound to your device."],
+    // Contact & Legal ust etiketleri
+    ["DOĞRUDAN DESTEK & LİSANS", "DIRECT SUPPORT & LICENSING"],
+    ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
+    [
+      "Uygulama Sahibi: Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran Seyfi Özyener'e aittir.",
+      "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop software, imposition and separation algorithms, user interfaces, brand identity, and technical documentation belong exclusively to Seyfi Özyener."
+    ],
+    [
+      "İzinsiz Copyma ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
+      "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of all or any part of the software on commercial or non-commercial platforms is strictly prohibited."
+    ],
+    [
+      "İzinsiz Kopyalama ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
+      "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of all or any part of the software on commercial or non-commercial platforms is strictly prohibited."
+    ]
+  ];
+
+  const TR_TO_EN = new Map(EXTRA_PAIRS.map(([tr, en]) => [norm(tr), en]));
+  const EN_TO_TR = new Map(EXTRA_PAIRS.map(([tr, en]) => [norm(en), tr]));
+
+  function norm(s) {
+    return (s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function getLang() {
+    try {
+      const s = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+      if (s === "tr" || s === "en") return s;
+    } catch (_) {}
+    return "en";
+  }
+
+  function runExtra(lang) {
+    const target = lang === "tr" ? "tr" : "en";
+    const map = target === "en" ? TR_TO_EN : EN_TO_TR;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) continue;
+      if (parent.closest("#ps-lang-switcher")) continue;
+      const clean = norm(node.nodeValue || "");
+      if (map.has(clean)) {
+        const raw = node.nodeValue || "";
+        const lead = (raw.match(/^\s*/) || [""])[0];
+        const trail = (raw.match(/\s*$/) || [""])[0];
+        node.nodeValue = lead + map.get(clean) + trail;
+      }
+    }
+  }
+
+  function hook() {
+    const switcher = document.getElementById("ps-lang-switcher");
+    if (switcher && switcher.dataset.psV4 !== "1") {
+      switcher.dataset.psV4 = "1";
+      switcher.querySelectorAll("button[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const l = btn.dataset.lang === "tr" ? "tr" : "en";
+          [60, 220, 600].forEach((ms) => setTimeout(() => runExtra(l), ms));
+        });
+      });
+    }
+  }
+
+  function init() {
+    hook();
+    const l = getLang();
+    runExtra(l);
+    [180, 550, 1300].forEach((ms) => setTimeout(() => runExtra(getLang()), ms));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
