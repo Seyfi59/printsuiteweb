@@ -2006,7 +2006,7 @@ if (typeof window.showToast !== "function") {
       "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop software, imposition and separation algorithms, user interfaces, brand identity, and technical documentation belong exclusively to Seyfi Özyener."
     ],
     [
-      "İzinsiz Copyma ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
+      "İzinsiz Kopyalama ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
       "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of all or any part of the software on commercial or non-commercial platforms is strictly prohibited."
     ],
     [
@@ -2080,8 +2080,168 @@ if (typeof window.showToast !== "function") {
   }
 })();
 </script>
+<script id="ps-i18n-final">
+(function () {
+  const STORAGE_KEY = "ps_lang";
+
+  const PAIRS = [
+    // 1. Etiketler ve bolum basliklari
+    ["SERİGRAFİ & HTL ODAKLI DEĞER", "SCREEN PRINTING & HTL VALUE"],
+    ["20 GÜNLÜK ÜCRETSİZ DENEME SÜRÜMÜ", "20-DAY FREE TRIAL"],
+    ["ADIM ADIM AKTİVASYON", "STEP-BY-STEP ACTIVATION"],
+    ["DOĞRUDAN DESTEK & LİSANS", "DIRECT SUPPORT & LICENSING"],
+    ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
+    ["Kurulum ve Lisans Kılavuzu", "Setup & Licensing Guide"],
+    ["Installer Downloads", "Installer Downloads"],
+
+    // 2. GIF alt yazilari (6 adim + genel)
+    [
+      "Masaüstü kısayolu üzerinden çevrimdışı PrintSuite uygulamasının saniyeler içinde açılması.",
+      "Offline PrintSuite app launches in seconds from the desktop shortcut."
+    ],
+    [
+      "Çoklu PDF ve grup atamalarının sürükle-bırak / klasör seçimiyle hızlı yüklenmesi.",
+      "Fast loading of multiple PDFs and group assignments via drag-and-drop or folder selection."
+    ],
+    [
+      "Sipariş detaylarının, adetlerin ve kopya sayılarının tek panelde girilmesi ve anında güncellenmesi.",
+      "Entering job details, quantities, and copy counts in one panel with instant recalculation."
+    ],
+    [
+      "Spot renk kanallarının birleştirilmesi, taşma/overprint kontrolü ve montaj yerleşiminin oluşturulması.",
+      "Merging spot channels, checking bleed/overprint, and generating the gang-run imposition layout."
+    ],
+    [
+      "Onay formu ve baskıya hazır PDF çıktısının tek tıkla dışa aktarılması.",
+      "One-click export of the approval sheet and press-ready PDF output."
+    ],
+
+    // 3. Adim kartlari
+    [
+      "Downloadilen Windows kurulum dosyasını çalıştırın ve PrintSuite'i kurun.",
+      "Run the downloaded Windows installer and install PrintSuite."
+    ],
+    [
+      "Key'i yapıştırın; Imposition ve Separation modülleri cihazınıza kilitlenerek açılır.",
+      "Paste the key; the Imposition and Separation modules unlock bound to your device."
+    ],
+
+    // 4. Yasal metin & telif
+    [
+      "Uygulama Sahibi: Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran Seyfi Özyener'e aittir.",
+      "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop software, imposition and separation algorithms, user interfaces, brand identity, and technical documentation belong exclusively to Seyfi Özyener."
+    ],
+    [
+      "İzinsiz Kopyalama ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.",
+      "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of all or any part of the software on commercial or non-commercial platforms is strictly prohibited."
+    ]
+  ];
+
+  const TR_TO_EN = new Map();
+  const EN_TO_TR = new Map();
+
+  function norm(s) {
+    return (s || "").replace(/\s+/g, " ").trim();
+  }
+
+  function normKey(s) {
+    return norm(s)
+      .toLowerCase()
+      .replace(/[’']/g, "'")
+      .replace(/copyma/gi, "kopyalama");
+  }
+
+  PAIRS.forEach(([tr, en]) => {
+    TR_TO_EN.set(normKey(tr), en);
+    EN_TO_TR.set(normKey(en), tr);
+  });
+
+  function getLang() {
+    try {
+      const s = (localStorage.getItem(STORAGE_KEY) || "").toLowerCase();
+      if (s === "tr" || s === "en") return s;
+    } catch (_) {}
+    return "en";
+  }
+
+  function hideIntroReelLabel() {
+    document.querySelectorAll("div, p, span, h1, h2, h3, h4").forEach((el) => {
+      if (el === document.body || el === document.documentElement) return;
+      const t = norm(el.textContent || "").toLowerCase();
+      if (t === "15 saniyelik tanıtım akışı" || t === "15-second workflow reel") {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  function applyFinalLang(lang) {
+    const target = lang === "tr" ? "tr" : "en";
+    const map = target === "en" ? TR_TO_EN : EN_TO_TR;
+
+    hideIntroReelLabel();
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) nodes.push(n);
+
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (!parent || ["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) continue;
+      if (parent.closest("#ps-lang-switcher")) continue;
+
+      const raw = node.nodeValue || "";
+      const key = normKey(raw);
+      if (!key) continue;
+
+      if (map.has(key)) {
+        const lead = (raw.match(/^\s*/) || [""])[0];
+        const trail = (raw.match(/\s*$/) || [""])[0];
+        node.nodeValue = lead + map.get(key) + trail;
+      } else if (target === "tr" && /izinsiz copyma/i.test(raw)) {
+        node.nodeValue = raw.replace(/izinsiz copyma/gi, "İzinsiz Kopyalama");
+      }
+    }
+  }
+
+  function hookSwitcher() {
+    const switcher = document.getElementById("ps-lang-switcher");
+    if (!switcher || switcher.dataset.psFinalHook === "1") return;
+    switcher.dataset.psFinalHook = "1";
+    switcher.querySelectorAll("button[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const l = btn.dataset.lang === "tr" ? "tr" : "en";
+        [50, 200, 600, 1200].forEach((ms) => setTimeout(() => applyFinalLang(l), ms));
+      });
+    });
+  }
+
+  function init() {
+    hookSwitcher();
+    const l = getLang();
+    applyFinalLang(l);
+    [150, 500, 1200, 2400].forEach((ms) => setTimeout(() => applyFinalLang(getLang()), ms));
+
+    if (typeof MutationObserver !== "undefined" && document.body && !window.__psFinalObs) {
+      let timer = null;
+      window.__psFinalObs = new MutationObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(() => applyFinalLang(getLang()), 150);
+      });
+      window.__psFinalObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
