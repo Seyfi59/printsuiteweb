@@ -1614,8 +1614,8 @@ if (typeof window.showToast !== "function") {
 (function () {
   const STORAGE_KEY = "ps_lang";
 
-  // Tam metin eslesmeleri (TR <-> EN)
   const EXACT_PAIRS = [
+    // Header & Hero
     ["Serigrafi & HTL Otomasyonu", "Screen Printing & HTL Automation"],
     ["20 Günlük Ücretsiz Deneme Sürümü • Imposition & Separation Tam Açık", "20-Day Free Trial • Imposition & Separation Unlocked"],
     ["Serigrafi ve HTL Üretiminde Kalıp Maliyetini İndirin, Hızı Katlayın.", "Cut Screen Costs and Multiply Speed in Screen Printing & HTL."],
@@ -1641,22 +1641,80 @@ if (typeof window.showToast !== "function") {
     ["Canlı Serigrafi Kros & Spot Simülasyonu", "Live Registration & Spot Preview"],
     ["ADHESIVE / WHITE / SPOT Birleştirme", "ADHESIVE / WHITE / SPOT Composite"],
     ["10mm OP Kontrol Daireleri", "10mm OP Registration Circles"],
+
+    // 6 Capabilities
+    ["SERİGRAFİ & HTL ODAKLI DEĞER", "SCREEN PRINTING & HTL VALUE"],
     ["Atölyenizde Doğrudan Maliyet Düşüren 6 Güç", "6 Capabilities That Cut Shop Costs Directly"],
+    ["Her ekstra ipek kalıp, emülsiyon, pozlama ve kurulum süresi demektir. PrintSuite baskı öncesi darboğazları tek panelde çözer.", "Every extra screen means emulsion, exposure, and setup time. PrintSuite resolves prepress bottlenecks in one panel."],
+    ["Kalıp & Film Sayısında Azalma", "Fewer Screens & Films"],
+    ["Gang-run montaj algoritması farklı siparişleri tek şablonda birleştirir; pozlanacak kalıp adedini ve kenar firesini minimize eder.", "Gang-run imposition combines multiple orders onto one screen, minimizing plate counts and edge waste."],
+    ["Spot Renk Birleştirme", "Spot Color Merging"],
+    ["PDF içindeki /Separation kanallarını tanır; uyumlu tonları tek plakada gruplayarak istasyon değişimlerini azaltır.", "Detects /Separation channels inside PDFs and groups matching inks on one plate to reduce station changes."],
+    ["Katman Bazlı Stroke, Bleed & OP", "Layer-Based Stroke, Bleed & OP"],
+    ["ADHESIVE, ARKALIK, ADM 0,6/0,8 ve WHITE katmanlarında taşma payı ve multiply bindirme kontrolü ile kayıt kaymalarını önler.", "Prevents registration drift with bleed and multiply overprint checks across ADHESIVE, BACKING, ADM 0.6/0.8, and WHITE layers."],
+    ["Otomatik Müşteri Onay Formu", "Automated Approval Sheets"],
+    ["A4 onay formu ve üretim/fire raporunu saniyeler içinde oluşturur; baskı öncesi revizyon trafiğini hızlandırır.", "Generates A4 approval sheets and production/waste reports in seconds to speed up prepress sign-off."],
+    ["Çevrimdışı Tasarım Güvenliği", "Offline Design Security"],
+    ["Marka logoları ve özel HTL formları buluta yüklenmez; tüm PDF ve SVG işleme yerel makinede tamamlanır.", "Brand logos and custom HTL layouts never leave your machine; all PDF and SVG processing runs locally."],
+    ["Tek Kullanımlık Makine Kilidi", "Device-Bound Machine Lock"],
+    ["Ed25519 imzalı lisans anahtarları REQ-XXXX-XXXX cihaz koduna bağlanır; izinsiz kopyalamaya karşı koruma sağlar.", "Ed25519-signed license keys bind to your REQ-XXXX-XXXX hardware ID to prevent unauthorized copying."],
+
+    // 15s Flow
+    ["15 SANİYELİK TANITIM AKIŞI", "15-SECOND WORKFLOW REEL"],
+    ["Uygulama Videoları & İnteraktif Önizleme", "App Videos & Interactive Preview"],
     ["PrintSuite iş akışı: 6 aşamalı serigrafi ve HTL otomasyon önizlemesi.", "PrintSuite workflow: 6-step screen printing and HTL automation preview."],
     ["15 Sn Reel Oynat / Duraklat", "Play / Pause 15s Reel"],
+
+    // Downloads
+    ["20 GÜNLÜK FREE TRIAL", "20-DAY FREE TRIAL"],
+    ["Kurulum Dosyalarını Downloadin", "Installer Downloads"],
+    ["Kurulum Dosyalarını İndirin", "Installer Downloads"],
+    ["20 Gün DEMO Dahil", "20-Day DEMO Included"],
+    ["PrintSuite Kurulum (.exe)", "PrintSuite Installer (.exe)"],
+    ["Windows 10/11 serigrafi ve HTL iş istasyonları için çevrimdışı masaüstü kurulum paketi.", "Offline desktop installer for Windows 10/11 screen printing and HTL workstations."],
+    ["PrintSuite Disk İmajı (.dmg)", "PrintSuite Disk Image (.dmg)"],
+    ["macOS prepress ve grafik departmanları için aynı REQ-XXXX-XXXX lisans kilidine sahip paket.", "Package for macOS prepress and design teams with the same REQ-XXXX-XXXX license lock."],
+
+    // Setup Guide
+    ["ADIM ADIM AKTİVASYON", "STEP-BY-STEP ACTIVATION"],
+    ["Kurulum ve Lisans Kılavuzu", "Setup & Licensing Guide"],
+    ["Adım 1", "Step 1"],
+    ["Setup (.exe) Kurun", "Install Setup (.exe)"],
+    ["Downloadilen Windows kurulum dosyasını çalıştırın ve PrintSuite'i kurun.", "Run the downloaded Windows installer and set up PrintSuite."],
+    ["Adım 2", "Step 2"],
+    ["REQ Kodunu Alın", "Copy Your REQ Code"],
+    ["İlk açılışta aktivasyon ekranında oluşan REQ-XXXX-XXXX makine kodunu kopyalayın.", "Copy the REQ-XXXX-XXXX device code shown on the activation screen at first launch."],
+    ["Adım 3", "Step 3"],
+    ["DEMO / FULL Key İsteyin", "Request DEMO / FULL Key"],
+    ["+905418701436 veya seyfi59@gmail.com üzerinden tek kullanımlık 20 günlük DEMO veya FULL key alın.", "Request a single-use 20-day DEMO or FULL key via +905418701436 or seyfi59@gmail.com."],
+    ["Adım 4", "Step 4"],
+    ["Aktifleştirin", "Activate"],
+    ["Key'i yapıştırın; Imposition ve Separation modülleri cihazınıza kilitlenerek açılır.", "Paste your key to unlock the Imposition and Separation modules on your device."],
+
+    // Contact & Legal
+    ["DOĞRUDAN DESTEK & LİSANS", "DIRECT SUPPORT & LICENSING"],
+    ["20 günlük DEMO key talebi, FULL lisans alımı veya atölye kurulum desteği için doğrudan ulaşın.", "Reach out directly for 20-day DEMO keys, FULL licenses, or shop setup support."],
+    ["Telefon / WhatsApp", "Phone / WhatsApp"],
+    ["E-posta", "Email"],
+    ["YASAL METİN & TELİF HAKKI", "LEGAL NOTICE & COPYRIGHT"],
+    ["Lisans, Copyma Yasağı ve Fikrî Mülkiyet", "License, Anti-Piracy & Intellectual Property"],
+    ["Uygulama Sahibi: Seyfi Özyener. PrintSuite masaüstü yazılımı, montaj ve ayırma algoritmaları, kullanıcı arayüzleri, marka kimliği ve teknik dokümantasyonun tüm fikrî ve sınai mülkiyet hakları münhasıran Seyfi Özyener'e aittir.", "Owner: Seyfi Özyener. All intellectual property rights for the PrintSuite desktop app, imposition and separation algorithms, UI, brand identity, and documentation belong exclusively to Seyfi Özyener."],
+    ["İzinsiz Copyma ve Dağıtım Yasağı: Yazılımın tamamının veya herhangi bir bölümünün izinsiz kopyalanması, çoğaltılması, tersine mühendisliğe (reverse engineering) tabi tutulması, kaynak kodunun ayrıştırılması, lisans kilidinin aşılması, kiralanması, alt lisanslanması, üçüncü kişilere dağıtılması veya ticari/ticari olmayan platformlarda paylaşılması kesinlikle yasaktır.", "Anti-Piracy & Distribution Ban: Unauthorized copying, reproduction, reverse engineering, decompilation, license bypass, rental, sublicensing, third-party distribution, or sharing of any part of the software is strictly prohibited."],
+    ["Makine Kilitli Lisans Koşulları: Her lisans anahtarı tek kullanımlıktır ve tanımlandığı REQ-XXXX-XXXX donanım kimliğine bağlı çalışır. İzinsiz kullanım veya güvenlik ihlali tespitinde ilgili lisans geçersiz sayılır ve yasal haklar saklı tutulur.", "Machine-Locked License Terms: Each license key is single-use and bound to its REQ-XXXX-XXXX hardware ID. Unauthorized use or security violations void the license, with all legal rights reserved."],
+    ["© 2026 Seyfi Özyener — Tüm hakları saklıdır. Bu eserin her türlü yayın, çoğaltım, dijital aktarım ve ticari temsil hakkı özenle korunmaktadır.", "© 2026 Seyfi Özyener — All rights reserved. Publishing, reproduction, digital distribution, and commercial representation are strictly protected."],
+
+    // Counters
     ["Ziyaretçi (Bu Tarayıcı):", "Visitors (Browser):"],
     ["Windows (.exe):", "Windows (.exe):"],
     ["macOS (.zip):", "macOS (.zip):"],
     ["Toplam İndirme:", "Total Downloads:"]
   ];
 
-  // Span iceren baslik/cumleler icin parcali kelime eslesmeleri
   const TOKEN_PAIRS = [
     ["Serigrafi ve HTL Üretiminde", "In Screen Printing & HTL"],
     ["Kalıp Maliyetini İndirin", "Cut Screen Costs"],
     ["Hızı Katlayın", "Multiply Speed"],
-    ["Ücretsiz Deneme Sürümü", "Free Trial"],
-    ["Tam Açık", "Unlocked"],
+    ["Downloadin", "Downloads"],
     ["İndir", "Download"],
     ["Kopyala", "Copy"],
     ["Oynat", "Play"],
@@ -1789,6 +1847,7 @@ if (typeof window.showToast !== "function") {
 </script>
 </body>
 </html>
+
 
 
 
