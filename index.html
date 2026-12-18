@@ -2387,7 +2387,7 @@ if (typeof window.showToast !== "function") {
   const MAP = [
     [norm(TR_OWNER), TR_OWNER, EN_OWNER],
     [norm(EN_OWNER), TR_OWNER, EN_OWNER],
-    [norm("İzinsiz Copyma ve Dağıtım Yasağı: " + TR_BAN.split(": ").slice(1).join(": ")), TR_BAN, EN_BAN],
+    [norm("İzinsiz Kopyalama ve Dağıtım Yasağı: " + TR_BAN.split(": ").slice(1).join(": ")), TR_BAN, EN_BAN],
     [norm(TR_BAN), TR_BAN, EN_BAN],
     [norm(EN_BAN), TR_BAN, EN_BAN],
     [norm(TR_LOCK), TR_LOCK, EN_LOCK],
@@ -2415,8 +2415,8 @@ if (typeof window.showToast !== "function") {
       if (parent.closest("#ps-lang-switcher")) continue;
 
       const raw = node.nodeValue || "";
-      if (/izinsiz copyma/i.test(raw)) {
-        node.nodeValue = raw.replace(/izinsiz copyma/gi, "İzinsiz Kopyalama");
+      if (/İzinsiz Kopyalama/i.test(raw)) {
+        node.nodeValue = raw.replace(/İzinsiz Kopyalama/gi, "İzinsiz Kopyalama");
       }
 
       const k = norm(node.nodeValue || "");
@@ -2457,6 +2457,7 @@ if (typeof window.showToast !== "function") {
 </script>
 </body>
 </html>
+
 
 
 
